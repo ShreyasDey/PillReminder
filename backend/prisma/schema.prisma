@@ -66,6 +66,7 @@ model Pharmacy {
   restockRemindersOn Boolean @default(true) // daily consolidated low-stock alert
   restockRemindHour  Int     @default(9)    // send from this hour (0-23) onwards
   restockLeadDays    Int     @default(7)    // alert when stock won't cover N days of demand
+  orderRemindersOn   Boolean @default(true) // notify staff when a patient places a new refill order
   createdAt    DateTime       @default(now())
   staff        User[]
   inventory    InventoryItem[]
@@ -121,6 +122,11 @@ model PatientProfile {
   language           String   @default("English")
   linkedPharmacyCode String?  // primary pharmacy (mirrors linkedPharmacyCodes[0])
   linkedPharmacyCodes String[] @default([]) // a patient can link multiple pharmacies
+  // Per-category reminder switches (Profile → Reminder settings). Independent.
+  remindDoses        Boolean  @default(true) // medicine reminders
+  remindAppointments Boolean  @default(true) // doctor appointment reminders
+  remindRefills      Boolean  @default(true) // refill reminders
+  remindOrderReady   Boolean  @default(true) // refill order status updates (ready / confirmed / declined)
   updatedAt          DateTime @updatedAt
 }
 
@@ -167,6 +173,7 @@ model Medication {
   instructions  String?
   source        Json?      // { type:'pharmacy', name, code } or null = self
   active        Boolean    @default(true)
+  quantity        Int?      // units dispensed / on hand — drives consumption-based refill due date
   refillDueAt     DateTime? // when the current supply is estimated to run out
   refillRemindedAt DateTime? // when we last fired a refill reminder (cleared on refill)
   // Per-medicine reminder behaviour (editable by tapping the medicine in Today)

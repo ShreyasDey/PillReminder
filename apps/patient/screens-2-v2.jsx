@@ -1772,7 +1772,7 @@ function AddFamilyMemberScreen({ onClose, onAdded, userName }) {
         </div>
       </div>
 
-      <div style={{ flex: 1, minHeight: 0, overflow: 'auto', WebkitOverflowScrolling: 'touch', padding: '24px 20px 32px' }}>
+      <div style={{ flex: 1, minHeight: 0, overflow: 'auto', WebkitOverflowScrolling: 'touch', touchAction: 'pan-y', overscrollBehavior: 'contain', padding: '24px 20px 32px' }}>
 
 
         {/* ── Phone number screen ── */}

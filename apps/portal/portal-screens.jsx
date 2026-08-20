@@ -2101,10 +2101,12 @@ function OffersScreen() {
   const apiOn = window.PortalAPI && PortalAPI.enabled;
   const [activeOfferId, setActiveOfferId] = useState(activeOffer?.id || null);
   const [OFFER_HISTORY, setHistory] = useState([]);
+  const [stats, setStats] = useState(null); // real, this-pharmacy numbers — null until loaded (or if apiOn is false)
 
   // Load offers (active + past) from the backend — no hardcoded history.
   useEffect(() => {
     if (!apiOn) return;
+    PortalAPI.offerStats().then(setStats).catch(() => {});
     PortalAPI.offers().then(list => {
       const live = (list || []).find(o => o.active);
       if (live) {
@@ -2116,7 +2118,7 @@ function OffersScreen() {
       setHistory((list || []).filter(o => !o.active).map(o => ({
         label: o.label, discount: o.discount,
         from: o.createdAt ? String(o.createdAt).slice(0, 10) : '', to: o.expiry ? String(o.expiry).slice(0, 10) : '',
-        reach: o.reach || 0, orders: 0,
+        reach: o.reach || 0, orders: o.orders ?? 0, // real count from matched dispenses, not a placeholder
       })));
     }).catch(() => {});
   }, []);
@@ -2288,18 +2290,41 @@ function OffersScreen() {
               </Field>
 
               {/* Reach estimate */}
-              <div style={{ padding: '12px 14px', background: C.navySoft, borderRadius: 6, display: 'flex', gap: 16 }}>
-                {[
-                  { label: 'Patients reached', value: patientCount },
-                  { label: 'Avg saving / patient', value: '₹' + Math.round(450 * discount / 100) + '/mo' },
-                  { label: 'Estimated extra orders', value: '+' + Math.round(patientCount * 0.18 * (discount / 10)) },
-                ].map((s, i) => (
-                  <div key={i} style={{ flex: 1, textAlign: i === 1 ? 'center' : i === 2 ? 'right' : 'left' }}>
-                    <div style={{ fontSize: 10, fontWeight: 700, color: C.textMid, letterSpacing: '0.04em', textTransform: 'uppercase' }}>{s.label}</div>
-                    <div style={{ fontSize: 18, fontWeight: 800, color: C.navy, marginTop: 2 }}>{s.value}</div>
+              {(() => {
+                const durationDays = Math.max(1, Math.round((new Date(expiry).getTime() - Date.now()) / 86400000));
+                const hasSpendData = stats && stats.avgMonthlySpend != null;
+                const hasLiftData = stats && stats.liftPerDiscountPoint != null;
+                const avgSavingPaise = hasSpendData
+                  ? Math.round(stats.avgMonthlySpend * discount / 100)
+                  : Math.round(450 * 100 * discount / 100); // fallback: no purchase history yet to learn a real average from
+                const extraOrders = hasLiftData
+                  ? Math.max(0, Math.round(stats.liftPerDiscountPoint * discount * durationDays))
+                  : Math.round(patientCount * 0.18 * (discount / 10)); // fallback: no past-offer history yet to learn real response from
+                const allReal = hasSpendData && hasLiftData;
+                return (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <div style={{ padding: '12px 14px', background: C.navySoft, borderRadius: 6, display: 'flex', gap: 16 }}>
+                      {[
+                        { label: 'Patients reached', value: patientCount },
+                        { label: 'Avg saving / patient', value: '₹' + Math.round(avgSavingPaise / 100) + '/mo' },
+                        { label: 'Estimated extra orders', value: '+' + extraOrders },
+                      ].map((s, i) => (
+                        <div key={i} style={{ flex: 1, textAlign: i === 1 ? 'center' : i === 2 ? 'right' : 'left' }}>
+                          <div style={{ fontSize: 10, fontWeight: 700, color: C.textMid, letterSpacing: '0.04em', textTransform: 'uppercase' }}>{s.label}</div>
+                          <div style={{ fontSize: 18, fontWeight: 800, color: C.navy, marginTop: 2 }}>{s.value}</div>
+                        </div>
+                      ))}
+                    </div>
+                    {apiOn && (
+                      <div style={{ fontSize: 10.5, color: C.textMuted, padding: '0 2px' }}>
+                        {allReal
+                          ? "Based on this pharmacy's real purchase & past-offer history."
+                          : "General estimate — will switch to real numbers from this pharmacy's own sales once there's enough history."}
+                      </div>
+                    )}
                   </div>
-                ))}
-              </div>
+                );
+              })()}
 
               <Button
                 variant="coral" size="lg" full

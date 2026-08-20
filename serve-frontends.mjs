@@ -16,7 +16,9 @@ const TYPES = {
   ".jsx": "text/babel",
   ".css": "text/css",
   ".png": "image/png",
+  ".svg": "image/svg+xml",
   ".json": "application/json",
+  ".webmanifest": "application/manifest+json",
 };
 
 function serve(appDir, port, label) {

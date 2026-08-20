@@ -74,6 +74,8 @@
 
     me: function () { return req('/api/me'); },
     updateProfile: function (patch) { return req('/api/me', { method: 'PATCH', body: JSON.stringify(patch) }); },
+    // Permanently delete the account + all data, then clear the local session.
+    deleteAccount: async function () { await req('/api/me', { method: 'DELETE' }); clearSession(); return true; },
     nearbyPharmacies: function (lat, lng) {
       var q = (lat != null && lng != null) ? ('?lat=' + lat + '&lng=' + lng) : '';
       return req('/api/pharmacies/nearby' + q);

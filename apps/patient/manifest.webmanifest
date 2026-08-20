@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "Arogya — Medicine Reminders",
+  "short_name": "Arogya",
+  "description": "Never miss a dose. Medicine, refill and doctor-appointment reminders plus pharmacy refills — free, offline, and made for India.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#F4F7FB",
+  "background_color": "#F4F7FB",
+  "lang": "en-IN",
+  "dir": "ltr",
+  "categories": ["medical", "health", "lifestyle"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -5,6 +5,7 @@
 import crypto from "node:crypto";
 import { prisma } from "../lib/prisma.js";
 import { isActiveOn, ymd, timeToMinutes } from "../lib/schedule.js";
+import { estimateRefillDueAt } from "../lib/refill.js";
 
 const TIME_MAP: Record<string, string> = {
   morning: "8:00 AM",
@@ -27,6 +28,7 @@ export interface MedPayload {
   courseDays?: number | null;
   instructions?: string | null;
   doctor?: string | null; // prescribing doctor, e.g. "Dr. Mehta"
+  quantity?: number | null; // units dispensed — drives a consumption-based refill due date
   source?: { type: string; name: string; code: string } | null;
 }
 
@@ -45,18 +47,12 @@ function mealLabel(meal?: string): string | null {
   }
 }
 
-// Default supply for an ongoing (chronic) medicine when no explicit quantity is
-// captured — a typical monthly refill cycle. Fixed courses use their end date.
-const DEFAULT_SUPPLY_DAYS = 30;
-
 export async function addMedicationForPatient(patientId: string, med: MedPayload) {
   const timeMap = { ...TIME_MAP, ...(med.customTimesMap || {}) };
   const courseEndDate =
     med.courseType === "fixed" && med.courseDays
       ? new Date(Date.now() + med.courseDays * 86_400_000)
       : null;
-  // When the current supply is estimated to run out → drives refill reminders.
-  const refillDueAt = courseEndDate ?? new Date(Date.now() + DEFAULT_SUPPLY_DAYS * 86_400_000);
 
   const timeIds = med.times && med.times.length > 0 ? med.times : ["morning"];
   const groupId = crypto.randomUUID();
@@ -64,6 +60,21 @@ export async function addMedicationForPatient(patientId: string, med: MedPayload
   const times = timeIds
     .map((tid) => timeMap[tid] || "8:00 AM")
     .sort((a, b) => timeToMinutes(a) - timeToMinutes(b));
+
+  // When the current supply is estimated to run out → drives refill reminders.
+  // A fixed course ends on its end date (nothing to refill after). Otherwise use
+  // the dispensed quantity ÷ consumption rate, falling back to a monthly supply.
+  const quantity = med.quantity != null && med.quantity > 0 ? Math.round(med.quantity) : null;
+  const refillDueAt =
+    courseEndDate ??
+    estimateRefillDueAt(quantity, {
+      dose: med.dose ?? null,
+      dosesPerDay: times.length,
+      schedule: med.schedule || "daily",
+      weeklyDays: med.weeklyDays ?? [],
+      cyclicOn: med.cyclicOn ?? null,
+      cyclicOff: med.cyclicOff ?? null,
+    });
 
   const created = await prisma.$transaction(
     times.map((time, idx) =>
@@ -84,6 +95,7 @@ export async function addMedicationForPatient(patientId: string, med: MedPayload
           courseType: med.courseType || "ongoing",
           courseDays: med.courseDays ?? null,
           courseEndDate,
+          quantity,
           refillDueAt,
           instructions: med.instructions || null,
           doctor: med.doctor || null,

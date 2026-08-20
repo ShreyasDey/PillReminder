@@ -107,11 +107,11 @@ function SectionHeader({ title, action, actionLabel }) {
 
 // ── Medicine Data ──
 const medicines = [
-{ id: 1, name: 'Metformin', dose: '500mg', time: '8:00 AM', meal: 'After breakfast', icon: '💊', taken: true, color: C.sage },
-{ id: 2, name: 'Amlodipine', dose: '5mg', time: '9:00 AM', meal: 'After breakfast', icon: '💊', taken: true, color: C.coral },
-{ id: 3, name: 'Telmisartan', dose: '40mg', time: '1:00 PM', meal: 'Before lunch', icon: '💊', taken: false, color: C.amber },
-{ id: 4, name: 'Atorvastatin', dose: '10mg', time: '9:00 PM', meal: 'After dinner', icon: '💊', taken: false, color: '#A78BFA' },
-{ id: 5, name: 'Vitamin D3', dose: '60,000 IU', time: '9:00 PM', meal: 'After dinner', icon: '🌟', taken: false, color: '#F59E0B' }];
+  { id: 1, name: 'Metformin', dose: '500mg', time: '8:00 AM', meal: 'After breakfast', icon: '💊', taken: true, color: C.sage },
+  { id: 2, name: 'Amlodipine', dose: '5mg', time: '9:00 AM', meal: 'After breakfast', icon: '💊', taken: true, color: C.coral },
+  { id: 3, name: 'Telmisartan', dose: '40mg', time: '1:00 PM', meal: 'Before lunch', icon: '💊', taken: false, color: C.amber },
+  { id: 4, name: 'Atorvastatin', dose: '10mg', time: '9:00 PM', meal: 'After dinner', icon: '💊', taken: false, color: '#A78BFA' },
+  { id: 5, name: 'Vitamin D3', dose: '60,000 IU', time: '9:00 PM', meal: 'After dinner', icon: '🌟', taken: false, color: '#F59E0B' }];
 
 
 // Common Indian medicines — popular brand names + generics with usual strengths.
@@ -174,7 +174,7 @@ const drugSuggestions = [
 
 // ── SCREEN 1: SPLASH ──
 function SplashScreen({ onDone }) {
-  useEffect(() => {const t = setTimeout(onDone, 2200);return () => clearTimeout(t);}, []);
+  useEffect(() => { const t = setTimeout(onDone, 2200); return () => clearTimeout(t); }, []);
   return (
     <div style={{
       flex: 1, background: `linear-gradient(160deg, #2A6FB0 0%, #1D62A6 50%, #163F6E 100%)`,
@@ -209,11 +209,11 @@ function SplashScreen({ onDone }) {
       {/* Loading dots */}
       <div style={{ display: 'flex', gap: 8, marginTop: 48 }}>
         {[0, 1, 2].map((i) =>
-        <div key={i} style={{
-          width: 8, height: 8, borderRadius: '50%',
-          background: 'rgba(255,255,255,0.6)',
-          animation: `dotPulse 1.2s ease-in-out ${i * 0.2}s infinite`
-        }} />
+          <div key={i} style={{
+            width: 8, height: 8, borderRadius: '50%',
+            background: 'rgba(255,255,255,0.6)',
+            animation: `dotPulse 1.2s ease-in-out ${i * 0.2}s infinite`
+          }} />
         )}
       </div>
 
@@ -231,30 +231,30 @@ function SplashScreen({ onDone }) {
 
 // ── SCREEN 2: ONBOARDING ──
 const onboardingSlides = [
-{
-  icon: '🔔',
-  title: 'Never miss a dose',
-  desc: 'Persistent reminders with escalating alarms. Works even on silent mode. Get phone call reminders if needed.',
-  color: C.coral,
-  bg: '#FFF5F2',
-  features: ['Works on silent mode', 'Escalating alarms', 'Phone call backup']
-},
-{
-  icon: '👨‍👩‍👧',
-  title: 'Family stays connected',
-  desc: 'Your family gets notified automatically when you miss a dose — via SMS and in-app alerts.',
-  color: '#5B8EE0',
-  bg: '#F0F5FF',
-  features: ['SMS alerts', 'Real-time status', 'Caregiver dashboard']
-},
-{
-  icon: '🏪',
-  title: 'Refills made simple',
-  desc: 'Running low? Reserve a refill from your linked pharmacy and pick it up when it\'s ready — pay at the counter.',
-  color: C.sage,
-  bg: C.sageLight,
-  features: ['Reserve in the app', 'Ready-to-collect alerts', 'Auto refill reminders']
-}];
+  {
+    icon: '🔔',
+    title: 'Never miss a dose',
+    desc: 'Persistent reminders with escalating alarms. Works even on silent mode. Get phone call reminders if needed.',
+    color: C.coral,
+    bg: '#FFF5F2',
+    features: ['Works on silent mode', 'Escalating alarms', 'Phone call backup']
+  },
+  {
+    icon: '👨‍👩‍👧',
+    title: 'Family stays connected',
+    desc: 'Your family gets notified automatically when you miss a dose — via SMS and in-app alerts.',
+    color: '#5B8EE0',
+    bg: '#F0F5FF',
+    features: ['SMS alerts', 'Real-time status', 'Caregiver dashboard']
+  },
+  {
+    icon: '🏪',
+    title: 'Refills made simple',
+    desc: 'Running low? Reserve a refill from your linked pharmacy and pick it up when it\'s ready — pay at the counter.',
+    color: C.sage,
+    bg: C.sageLight,
+    features: ['Reserve in the app', 'Ready-to-collect alerts', 'Auto refill reminders']
+  }];
 
 
 function OnboardingScreen({ onDone }) {
@@ -281,7 +281,7 @@ function OnboardingScreen({ onDone }) {
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%', maxWidth: 300 }}>
           {s.features.map((f, i) =>
-          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', borderRadius: 14, background: s.bg }}>
+            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', borderRadius: 14, background: s.bg }}>
               <div style={{ width: 8, height: 8, borderRadius: '50%', background: s.color, flexShrink: 0 }} />
               <span style={{ fontFamily: fonts.body, fontSize: 15, color: C.text, fontWeight: 500 }}>{f}</span>
             </div>
@@ -292,25 +292,25 @@ function OnboardingScreen({ onDone }) {
       {/* Progress dots */}
       <div style={{ display: 'flex', justifyContent: 'center', gap: 8, padding: '24px 0 8px' }}>
         {onboardingSlides.map((_, i) =>
-        <div key={i} style={{
-          height: 8, borderRadius: 4,
-          background: i === slide ? s.color : C.border,
-          width: i === slide ? 24 : 8,
-          transition: 'all 0.3s'
-        }} />
+          <div key={i} style={{
+            height: 8, borderRadius: 4,
+            background: i === slide ? s.color : C.border,
+            width: i === slide ? 24 : 8,
+            transition: 'all 0.3s'
+          }} />
         )}
       </div>
 
       {/* Buttons */}
       <div style={{ padding: '16px 28px 32px', display: 'flex', flexDirection: 'column', gap: 12 }}>
         <Btn
-          onClick={() => {if (slide < 2) setSlide((s) => s + 1);else onDone();}}
+          onClick={() => { if (slide < 2) setSlide((s) => s + 1); else onDone(); }}
           style={{ background: s.color, boxShadow: `0 4px 16px ${s.color}44` }}>
-          
+
           {slide < 2 ? 'Next' : 'Get Started'}
         </Btn>
         {slide < 2 &&
-        <Btn variant="ghost" onClick={onDone}>Skip</Btn>
+          <Btn variant="ghost" onClick={onDone}>Skip</Btn>
         }
       </div>
     </div>);
@@ -365,8 +365,8 @@ function PharmacyCodeInputApp({ value, onChange }) {
         {isValid
           ? '✓ Pharmacy linked — you\'ll get auto refill reminders'
           : hasContent
-          ? 'Format: 4 chars · dash · 5 chars  (e.g. SHRM-74219)'
-          : 'Ask your pharmacist for their 9-character code'}
+            ? 'Format: 4 chars · dash · 5 chars  (e.g. SHRM-74219)'
+            : 'Ask your pharmacist for their 9-character code'}
       </div>
     </div>
   );
@@ -402,7 +402,7 @@ function ProfileSetupScreen({ onDone }) {
         conditions,
         language: lang,
         linkedPharmacyCode: codeValid ? pharmacyCode : undefined,
-      }).catch(function () {});
+      }).catch(function () { });
     }
     onDone();
   };
@@ -439,7 +439,7 @@ function ProfileSetupScreen({ onDone }) {
               outline: 'none', boxSizing: 'border-box',
               transition: 'border-color 0.2s'
             }} />
-          
+
         </div>
 
         {/* Age */}
@@ -447,11 +447,11 @@ function ProfileSetupScreen({ onDone }) {
           <label style={{ fontFamily: fonts.body, fontSize: 14, fontWeight: 600, color: C.text, display: 'block', marginBottom: 8 }}>Age</label>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             {['0-14', '15-24', '25-34', '35-44', '45-54', '55-64', '65-74', '75+'].map((a) =>
-            <button key={a} onClick={() => setAge(a)} style={{
-              padding: '10px 18px', borderRadius: 12, border: `2px solid ${age === a ? C.coral : C.border}`,
-              background: age === a ? C.coralLight : C.white, color: age === a ? C.coral : C.text,
-              fontFamily: fonts.body, fontSize: 15, fontWeight: 600, cursor: 'pointer'
-            }}>{a}</button>
+              <button key={a} onClick={() => setAge(a)} style={{
+                padding: '10px 18px', borderRadius: 12, border: `2px solid ${age === a ? C.coral : C.border}`,
+                background: age === a ? C.coralLight : C.white, color: age === a ? C.coral : C.text,
+                fontFamily: fonts.body, fontSize: 15, fontWeight: 600, cursor: 'pointer'
+              }}>{a}</button>
             )}
           </div>
         </div>
@@ -477,11 +477,11 @@ function ProfileSetupScreen({ onDone }) {
             </summary>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
               {languages.filter((l) => l !== 'English').map((l) =>
-              <button key={l} onClick={() => setLang(l)} style={{
-                padding: '8px 14px', borderRadius: 10, border: `2px solid ${lang === l ? C.coral : C.border}`,
-                background: lang === l ? C.coralLight : C.white, color: lang === l ? C.coral : C.text,
-                fontFamily: fonts.body, fontSize: 14, fontWeight: 600, cursor: 'pointer'
-              }}>{l}</button>
+                <button key={l} onClick={() => setLang(l)} style={{
+                  padding: '8px 14px', borderRadius: 10, border: `2px solid ${lang === l ? C.coral : C.border}`,
+                  background: lang === l ? C.coralLight : C.white, color: lang === l ? C.coral : C.text,
+                  fontFamily: fonts.body, fontSize: 14, fontWeight: 600, cursor: 'pointer'
+                }}>{l}</button>
               )}
             </div>
           </details>
@@ -492,11 +492,11 @@ function ProfileSetupScreen({ onDone }) {
           <label style={{ fontFamily: fonts.body, fontSize: 14, fontWeight: 600, color: C.text, display: 'block', marginBottom: 8 }}>Health conditions <span style={{ color: C.textMuted, fontWeight: 400 }}>(optional)</span></label>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {conditionList.map((c) =>
-            <button key={c} onClick={() => toggleCondition(c)} style={{
-              padding: '8px 14px', borderRadius: 10, border: `2px solid ${conditions.includes(c) ? C.sage : C.border}`,
-              background: conditions.includes(c) ? C.sageLight : C.white, color: conditions.includes(c) ? C.sage : C.text,
-              fontFamily: fonts.body, fontSize: 14, fontWeight: 600, cursor: 'pointer'
-            }}>{c}</button>
+              <button key={c} onClick={() => toggleCondition(c)} style={{
+                padding: '8px 14px', borderRadius: 10, border: `2px solid ${conditions.includes(c) ? C.sage : C.border}`,
+                background: conditions.includes(c) ? C.sageLight : C.white, color: conditions.includes(c) ? C.sage : C.text,
+                fontFamily: fonts.body, fontSize: 14, fontWeight: 600, cursor: 'pointer'
+              }}>{c}</button>
             )}
           </div>
         </div>
@@ -554,12 +554,12 @@ function RollingAdherence({ history, today }) {
         {bars.length === 0 ? (
           <div style={{ fontFamily: fonts.body, fontSize: 10, color: C.textMuted }}>No data yet</div>
         ) : bars.map((p, i) =>
-        <div key={i} style={{
-          width: 7, borderRadius: 2,
-          height: Math.max(4, p / 100 * 28),
-          background: i === bars.length - 1 && today != null ? C.coral : p >= 80 ? C.sage : p >= 60 ? C.amber : C.red,
-          opacity: i === bars.length - 1 && today != null ? 1 : 0.7
-        }} />
+          <div key={i} style={{
+            width: 7, borderRadius: 2,
+            height: Math.max(4, p / 100 * 28),
+            background: i === bars.length - 1 && today != null ? C.coral : p >= 80 ? C.sage : p >= 60 ? C.amber : C.red,
+            opacity: i === bars.length - 1 && today != null ? 1 : 0.7
+          }} />
         )}
       </div>
     </div>);
@@ -884,9 +884,9 @@ function HomeScreen({ onNavigate, onAddMed, onLogSymptoms, onAddAppointment, onR
   const [fabOpen, setFabOpen] = useState(false);
   const closeFab = () => setFabOpen(false);
   const fabActions = [
-    { id: 'med', icon: '💊', label: 'Add medicine',   sub: 'Pill, syrup, injection',   bg: C.coral,    onClick: () => { closeFab(); onAddMed && onAddMed(); } },
-    { id: 'sym', icon: '🩹', label: 'Log symptoms',   sub: 'How are you feeling?',     bg: '#7BA3C9',  onClick: () => { closeFab(); onLogSymptoms && onLogSymptoms(); } },
-    { id: 'apt', icon: '📅', label: "Doctor's visit", sub: 'Schedule an appointment',  bg: '#6FA689',  onClick: () => { closeFab(); onAddAppointment && onAddAppointment(); } },
+    { id: 'med', icon: '💊', label: 'Add medicine', sub: 'Pill, syrup, injection', bg: C.coral, onClick: () => { closeFab(); onAddMed && onAddMed(); } },
+    { id: 'sym', icon: '🩹', label: 'Log symptoms', sub: 'How are you feeling?', bg: '#7BA3C9', onClick: () => { closeFab(); onLogSymptoms && onLogSymptoms(); } },
+    { id: 'apt', icon: '📅', label: "Doctor's visit", sub: 'Schedule an appointment', bg: '#6FA689', onClick: () => { closeFab(); onAddAppointment && onAddAppointment(); } },
   ];
   const meds = userMeds || (isNewUser ? [] : medicines);
   const isComplete = (m) => m.courseEndDate && new Date(m.courseEndDate) < new Date();
@@ -916,14 +916,14 @@ function HomeScreen({ onNavigate, onAddMed, onLogSymptoms, onAddAppointment, onR
 
   // Quick access shortcuts
   const shortcuts = [
-  { icon: '📅', label: 'History', screen: 'history' },
-  { icon: '📊', label: 'Analytics', screen: 'analytics' },
-  { icon: '📋', label: 'Dr Report', screen: 'report' }];
+    { icon: '📅', label: 'History', screen: 'history' },
+    { icon: '📊', label: 'Analytics', screen: 'analytics' },
+    { icon: '📋', label: 'Dr Report', screen: 'report' }];
 
 
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', position: 'relative', minHeight: 0 }}>
-    <div ref={scrollRef} onWheel={(e) => {
+      <div ref={scrollRef} onWheel={(e) => {
         const el = scrollRef.current;
         if (!el) return;
         const max = el.scrollHeight - el.clientHeight;
@@ -933,120 +933,120 @@ function HomeScreen({ onNavigate, onAddMed, onLogSymptoms, onAddAppointment, onR
           if (next > 0 && next < max) e.preventDefault();
         }
       }} style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', background: C.cream, WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain', position: 'relative', touchAction: 'pan-y' }}>
-      {/* Header */}
-      <div style={{
+        {/* Header */}
+        <div style={{
           padding: '20px 20px 28px',
           background: C.coral,
           borderRadius: '0 0 28px 28px',
           position: 'relative',
           zIndex: 5
         }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-              <div>
-                <div style={{ fontFamily: fonts.body, fontSize: 13, color: 'rgba(255,255,255,0.8)', marginBottom: 2 }}>{today}</div>
-                <div style={{ fontFamily: fonts.heading, fontSize: 24, fontWeight: 800, color: C.white, lineHeight: 1.2 }}>
-                  Good morning,<br />{userName || 'Rajesh'} 👋
-                </div>
-              </div>
-            </div>
-
-            {/* Rolling adherence row (improvement #2) */}
-            <Card style={{ marginTop: 20, background: 'rgba(255,255,255,0.95)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                <RollingAdherence history={priorHistory} today={todayPct} />
-                <div style={{ flex: 1, borderLeft: `1px solid ${C.border}`, paddingLeft: 16 }}>
-                  <div style={{ fontFamily: fonts.heading, fontSize: 16, fontWeight: 700, color: C.text, marginBottom: 4 }}>
-                    {isNewUser ? 'No medicines yet' : `${taken}/${adherenceDenom} taken today`}
-                  </div>
-                  <div style={{ fontFamily: fonts.body, fontSize: 13, color: C.textMuted, marginBottom: 8, lineHeight: 1.4 }}>
-                    {isNewUser ? 'Add your first medicine below' : pending === 0 ? (skipped > 0 ? `All caught up ✓ · ${skipped} skipped` : 'All caught up ✓') : `${pending} pending — next at ${activeMeds.find((m) => !m.taken && !(m.skipped && m.skipDate === todayK))?.time || ''}`}
-                  </div>
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                    {isNewUser ?
-                  <Pill color={C.coral}>🌱 Day 1</Pill> :
-                  pending === 0 ?
-                  <Pill color={C.sage}>On track today ✓</Pill> :
-                  <Pill color={C.amber}>{pending} dose{pending > 1 ? 's' : ''} left today</Pill>
-                  }
-                  </div>
-                </div>
-              </div>
-            </Card>
-      </div>
-
-      {/* Quick shortcuts */}
-      <div style={{ padding: '20px 20px 0' }}>
-        <div style={{ display: 'flex', gap: 10 }}>
-          {shortcuts.map((s) =>
-            <button key={s.screen} onClick={() => onNavigate(s.screen)} style={{
-              flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
-              padding: '12px 4px', borderRadius: 16, border: `1px solid ${C.border}`,
-              background: C.white, cursor: 'pointer',
-              boxShadow: '0 2px 8px rgba(44,36,32,0.05)'
-            }}>
-              <span style={{ fontSize: 22 }}>{s.icon}</span>
-              <span style={{ fontFamily: fonts.body, fontSize: 11, fontWeight: 700, color: C.textMuted }}>{s.label}</span>
-            </button>
-            )}
-        </div>
-      </div>
-
-      {/* Medicines list */}
-      <div style={{ padding: '20px 20px 100px' }}>
-        {/* Upcoming appointment (if any) */}
-        {(() => {
-          const appts = (userAppointments || [])
-            .filter(a => new Date(a.date) >= new Date(new Date().setHours(0,0,0,0)))
-            .sort((a, b) => new Date(a.date) - new Date(b.date));
-          const nextApt = appts[0];
-          if (!nextApt) return null;
-          return (
-            <div style={{ marginBottom: 20 }}>
-              <SectionHeader title="Upcoming" action={appts.length > 1 ? () => onNavigate('history') : undefined} actionLabel={appts.length > 1 ? `View all ${appts.length}` : undefined} />
-              <UpcomingAppointmentCard
-                appointment={nextApt}
-                onTap={() => onAppointmentReminder && onAppointmentReminder(nextApt)}
-                onOpenReminder={() => onAppointmentReminder && onAppointmentReminder(nextApt)}
-              />
-            </div>
-          );
-        })()}
-        {(pendingPushes && pendingPushes.length > 0) && (
-          <PharmacyInbox pushes={pendingPushes} onAccept={onAcceptPush} onDismiss={onDismissPush} />
-        )}
-        <SectionHeader title="Today's medicines" action={() => onNavigate('history')} actionLabel="History" />
-        {activeMeds.length === 0 && completedMeds.length === 0 ?
-          <div style={{ textAlign: 'center', padding: '40px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
-            <div style={{ width: 80, height: 80, borderRadius: 28, background: C.coralLight, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 40 }}>💊</div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
-              <div style={{ fontFamily: fonts.heading, fontSize: 20, fontWeight: 700, color: C.text, marginBottom: 6 }}>No medicines yet</div>
-              <div style={{ fontFamily: fonts.body, fontSize: 14, color: C.textMuted, lineHeight: 1.6 }}>Tap the + button below to add your first medicine and start tracking.</div>
+              <div style={{ fontFamily: fonts.body, fontSize: 13, color: 'rgba(255,255,255,0.8)', marginBottom: 2 }}>{today}</div>
+              <div style={{ fontFamily: fonts.heading, fontSize: 24, fontWeight: 800, color: C.white, lineHeight: 1.2 }}>
+                Good morning,<br />{userName || 'Rajesh'} 👋
+              </div>
             </div>
-            <Btn onClick={onAddMed} icon="+" style={{ paddingLeft: 24, paddingRight: 24 }}>Add first medicine</Btn>
-          </div> :
-          <>
-            {activeMeds.map((med) =>
-              <MedicineCard key={med.id} med={med} onToggle={toggleMed} onReminderClick={onReminderClick} onEditMed={onEditMed} pendingSync={pendingSync} onRemove={onStopMed} />
-            )}
-            {restingMeds.length > 0 && (
-              <div style={{ marginTop: 14, padding: '12px 14px', borderRadius: 14, background: C.warmGrayLight, border: `1px solid ${C.border}`, display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span style={{ fontSize: 18 }}>📆</span>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontFamily: fonts.body, fontSize: 13, fontWeight: 700, color: C.text }}>
-                    {restingMeds.length} medicine{restingMeds.length > 1 ? 's' : ''} not scheduled today
-                  </div>
-                  <div style={{ fontFamily: fonts.body, fontSize: 12, color: C.textMuted, marginTop: 1 }}>
-                    {[...new Set(restingMeds.map(m => m.name))].join(', ')}
-                  </div>
+          </div>
+
+          {/* Rolling adherence row (improvement #2) */}
+          <Card style={{ marginTop: 20, background: 'rgba(255,255,255,0.95)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+              <RollingAdherence history={priorHistory} today={todayPct} />
+              <div style={{ flex: 1, borderLeft: `1px solid ${C.border}`, paddingLeft: 16 }}>
+                <div style={{ fontFamily: fonts.heading, fontSize: 16, fontWeight: 700, color: C.text, marginBottom: 4 }}>
+                  {isNewUser ? 'No medicines yet' : `${taken}/${adherenceDenom} taken today`}
+                </div>
+                <div style={{ fontFamily: fonts.body, fontSize: 13, color: C.textMuted, marginBottom: 8, lineHeight: 1.4 }}>
+                  {isNewUser ? 'Add your first medicine below' : pending === 0 ? (skipped > 0 ? `All caught up ✓ · ${skipped} skipped` : 'All caught up ✓') : `${pending} pending — next at ${activeMeds.find((m) => !m.taken && !(m.skipped && m.skipDate === todayK))?.time || ''}`}
+                </div>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  {isNewUser ?
+                    <Pill color={C.coral}>🌱 Day 1</Pill> :
+                    pending === 0 ?
+                      <Pill color={C.sage}>On track today ✓</Pill> :
+                      <Pill color={C.amber}>{pending} dose{pending > 1 ? 's' : ''} left today</Pill>
+                  }
                 </div>
               </div>
+            </div>
+          </Card>
+        </div>
+
+        {/* Quick shortcuts */}
+        <div style={{ padding: '20px 20px 0' }}>
+          <div style={{ display: 'flex', gap: 10 }}>
+            {shortcuts.map((s) =>
+              <button key={s.screen} onClick={() => onNavigate(s.screen)} style={{
+                flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
+                padding: '12px 4px', borderRadius: 16, border: `1px solid ${C.border}`,
+                background: C.white, cursor: 'pointer',
+                boxShadow: '0 2px 8px rgba(44,36,32,0.05)'
+              }}>
+                <span style={{ fontSize: 22 }}>{s.icon}</span>
+                <span style={{ fontFamily: fonts.body, fontSize: 11, fontWeight: 700, color: C.textMuted }}>{s.label}</span>
+              </button>
             )}
-            {completedMeds.length > 0 && (
-              <CompletedCoursesSection meds={completedMeds} onToggle={toggleMed} onReminderClick={onReminderClick} pendingSync={pendingSync} />
-            )}
-          </>
-        }
-      </div>
+          </div>
+        </div>
+
+        {/* Medicines list */}
+        <div style={{ padding: '20px 20px 100px' }}>
+          {/* Upcoming appointment (if any) */}
+          {(() => {
+            const appts = (userAppointments || [])
+              .filter(a => new Date(a.date) >= new Date(new Date().setHours(0, 0, 0, 0)))
+              .sort((a, b) => new Date(a.date) - new Date(b.date));
+            const nextApt = appts[0];
+            if (!nextApt) return null;
+            return (
+              <div style={{ marginBottom: 20 }}>
+                <SectionHeader title="Upcoming" action={appts.length > 1 ? () => onNavigate('history') : undefined} actionLabel={appts.length > 1 ? `View all ${appts.length}` : undefined} />
+                <UpcomingAppointmentCard
+                  appointment={nextApt}
+                  onTap={() => onAppointmentReminder && onAppointmentReminder(nextApt)}
+                  onOpenReminder={() => onAppointmentReminder && onAppointmentReminder(nextApt)}
+                />
+              </div>
+            );
+          })()}
+          {(pendingPushes && pendingPushes.length > 0) && (
+            <PharmacyInbox pushes={pendingPushes} onAccept={onAcceptPush} onDismiss={onDismissPush} />
+          )}
+          <SectionHeader title="Today's medicines" action={() => onNavigate('history')} actionLabel="History" />
+          {activeMeds.length === 0 && completedMeds.length === 0 ?
+            <div style={{ textAlign: 'center', padding: '40px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
+              <div style={{ width: 80, height: 80, borderRadius: 28, background: C.coralLight, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 40 }}>💊</div>
+              <div>
+                <div style={{ fontFamily: fonts.heading, fontSize: 20, fontWeight: 700, color: C.text, marginBottom: 6 }}>No medicines yet</div>
+                <div style={{ fontFamily: fonts.body, fontSize: 14, color: C.textMuted, lineHeight: 1.6 }}>Tap the + button below to add your first medicine and start tracking.</div>
+              </div>
+              <Btn onClick={onAddMed} icon="+" style={{ paddingLeft: 24, paddingRight: 24 }}>Add first medicine</Btn>
+            </div> :
+            <>
+              {activeMeds.map((med) =>
+                <MedicineCard key={med.id} med={med} onToggle={toggleMed} onReminderClick={onReminderClick} onEditMed={onEditMed} pendingSync={pendingSync} onRemove={onStopMed} />
+              )}
+              {restingMeds.length > 0 && (
+                <div style={{ marginTop: 14, padding: '12px 14px', borderRadius: 14, background: C.warmGrayLight, border: `1px solid ${C.border}`, display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <span style={{ fontSize: 18 }}>📆</span>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontFamily: fonts.body, fontSize: 13, fontWeight: 700, color: C.text }}>
+                      {restingMeds.length} medicine{restingMeds.length > 1 ? 's' : ''} not scheduled today
+                    </div>
+                    <div style={{ fontFamily: fonts.body, fontSize: 12, color: C.textMuted, marginTop: 1 }}>
+                      {[...new Set(restingMeds.map(m => m.name))].join(', ')}
+                    </div>
+                  </div>
+                </div>
+              )}
+              {completedMeds.length > 0 && (
+                <CompletedCoursesSection meds={completedMeds} onToggle={toggleMed} onReminderClick={onReminderClick} pendingSync={pendingSync} />
+              )}
+            </>
+          }
+        </div>
       </div>
 
       {/* Scrim — tap to dismiss menu */}
@@ -1149,6 +1149,7 @@ function AddMedicineScreen({ onDone, onClose, forMember }) {
   const [courseDays, setCourseDays] = useState(7);
   const [courseDaysInput, setCourseDaysInput] = useState('');
   const [courseCustomOpen, setCourseCustomOpen] = useState(false);
+  const [quantity, setQuantity] = useState(''); // units dispensed (optional) → smarter refill date
 
   const COURSE_PRESETS = [3, 5, 7, 10, 14, 21];
   const courseEndDate = courseType === 'fixed'
@@ -1173,7 +1174,7 @@ function AddMedicineScreen({ onDone, onClose, forMember }) {
   };
 
   // Cyclic schedule — N days on, then M days off (e.g. 21 on / 7 off for contraceptives)
-  const [cyclicOn, setCyclicOn]   = useState(21);
+  const [cyclicOn, setCyclicOn] = useState(21);
   const [cyclicOff, setCyclicOff] = useState(7);
 
   const formatCustomTime = (h, m, ap) => `${h}:${m.toString().padStart(2, '0')} ${ap}`;
@@ -1193,15 +1194,15 @@ function AddMedicineScreen({ onDone, onClose, forMember }) {
   };
 
   const timeSlots = [
-  { id: 'morning', label: 'Morning', time: '8:00 AM', icon: '🌅' },
-  { id: 'afternoon', label: 'Afternoon', time: '1:00 PM', icon: '☀️' },
-  { id: 'evening', label: 'Evening', time: '5:00 PM', icon: '🌆' },
-  { id: 'night', label: 'Night', time: '9:00 PM', icon: '🌙' }];
+    { id: 'morning', label: 'Morning', time: '8:00 AM', icon: '🌅' },
+    { id: 'afternoon', label: 'Afternoon', time: '1:00 PM', icon: '☀️' },
+    { id: 'evening', label: 'Evening', time: '5:00 PM', icon: '🌆' },
+    { id: 'night', label: 'Night', time: '9:00 PM', icon: '🌙' }];
 
 
   // Dose helpers — `dose` is derived from (doseAmount, doseUnit), not stored.
   const TABLET_PRESETS = [0.5, 1, 1.5, 2, 3];
-  const ML_PRESETS     = [2.5, 5, 7.5, 10, 15, 20];
+  const ML_PRESETS = [2.5, 5, 7.5, 10, 15, 20];
   const formatTabletAmount = (n) => (n === 0.5 ? '½' : n === 1.5 ? '1½' : String(n));
   const formatDose = (amount, unit) => {
     if (amount == null) return '';
@@ -1213,10 +1214,10 @@ function AddMedicineScreen({ onDone, onClose, forMember }) {
   };
   const dose = formatDose(doseAmount, doseUnit);
   const mealOptions = [
-  { id: 'before', label: 'Before meal', icon: '⏱️' },
-  { id: 'after', label: 'After meal', icon: '🍽️' },
-  { id: 'empty', label: 'Empty stomach', icon: '🌅' },
-  { id: 'bedtime', label: 'At bedtime', icon: '🌙' }];
+    { id: 'before', label: 'Before meal', icon: '⏱️' },
+    { id: 'after', label: 'After meal', icon: '🍽️' },
+    { id: 'empty', label: 'Empty stomach', icon: '🌅' },
+    { id: 'bedtime', label: 'At bedtime', icon: '🌙' }];
 
 
   const handleDrugInput = (val) => {
@@ -1232,10 +1233,10 @@ function AddMedicineScreen({ onDone, onClose, forMember }) {
 
   // Frequency quick-picks — auto-select preset slots matching common dosing patterns
   const FREQUENCY_PRESETS = [
-    { id: 1, label: 'Once daily',   sub: 'OD',  slots: ['morning'] },
-    { id: 2, label: 'Twice daily',  sub: 'BD',  slots: ['morning', 'night'] },
-    { id: 3, label: '3× daily',     sub: 'TDS', slots: ['morning', 'afternoon', 'night'] },
-    { id: 4, label: '4× daily',     sub: 'QID', slots: ['morning', 'afternoon', 'evening', 'night'] },
+    { id: 1, label: 'Once daily', sub: 'OD', slots: ['morning'] },
+    { id: 2, label: 'Twice daily', sub: 'BD', slots: ['morning', 'night'] },
+    { id: 3, label: '3× daily', sub: 'TDS', slots: ['morning', 'afternoon', 'night'] },
+    { id: 4, label: '4× daily', sub: 'QID', slots: ['morning', 'afternoon', 'evening', 'night'] },
   ];
 
   const applyFrequency = (slots) => {
@@ -1250,14 +1251,14 @@ function AddMedicineScreen({ onDone, onClose, forMember }) {
   // Replaces all current preset + custom selections with the generated schedule.
   const applyCustomFrequency = (count) => {
     const startMin = 7 * 60;        // 7:00 AM
-    const endMin   = 23 * 60;       // 11:00 PM
-    const step     = count === 1 ? 0 : (endMin - startMin) / (count - 1);
+    const endMin = 23 * 60;       // 11:00 PM
+    const step = count === 1 ? 0 : (endMin - startMin) / (count - 1);
 
     const baseId = Date.now();
     const generated = Array.from({ length: count }, (_, i) => {
       const totalMin = Math.round(startMin + step * i);
       let h24 = Math.floor(totalMin / 60);
-      let m   = totalMin % 60;
+      let m = totalMin % 60;
       // round minutes to nearest 5 for clean times
       m = Math.round(m / 5) * 5;
       if (m === 60) { m = 0; h24 += 1; }
@@ -1302,31 +1303,31 @@ function AddMedicineScreen({ onDone, onClose, forMember }) {
 
         {/* Step 0: Medicine name */}
         {step === 0 &&
-        <div>
+          <div>
             <h3 style={{ fontFamily: fonts.heading, fontSize: 22, fontWeight: 700, color: C.text, marginBottom: 6 }}>Which medicine?</h3>
             <p style={{ fontFamily: fonts.body, fontSize: 14, color: C.textMuted, marginBottom: 20 }}>Search from Indian drug database</p>
             <div style={{ position: 'relative', marginBottom: 8 }}>
               <input
-              value={drug} onChange={(e) => handleDrugInput(e.target.value)}
-              placeholder="e.g. Metformin, Amlodipine..."
-              style={{
-                width: '100%', height: 52, padding: '0 16px 0 44px', borderRadius: 14,
-                border: `2px solid ${drug ? C.coral : C.border}`, background: C.white,
-                fontFamily: fonts.body, fontSize: 16, outline: 'none', boxSizing: 'border-box'
-              }} />
-            
+                value={drug} onChange={(e) => handleDrugInput(e.target.value)}
+                placeholder="e.g. Metformin, Amlodipine..."
+                style={{
+                  width: '100%', height: 52, padding: '0 16px 0 44px', borderRadius: 14,
+                  border: `2px solid ${drug ? C.coral : C.border}`, background: C.white,
+                  fontFamily: fonts.body, fontSize: 16, outline: 'none', boxSizing: 'border-box'
+                }} />
+
               <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', fontSize: 20 }}>🔍</span>
             </div>
             {suggestions.length > 0 &&
-          <div style={{ background: C.white, borderRadius: 14, border: `1px solid ${C.border}`, overflow: 'hidden', marginBottom: 16 }}>
+              <div style={{ background: C.white, borderRadius: 14, border: `1px solid ${C.border}`, overflow: 'hidden', marginBottom: 16 }}>
                 {suggestions.map((s, i) =>
-            <div key={i} onClick={() => {setDrug(s);setSuggestions([]);}}
-            style={{ padding: '14px 16px', borderBottom: i < suggestions.length - 1 ? `1px solid ${C.border}` : 'none', cursor: 'pointer', fontFamily: fonts.body, fontSize: 15, color: C.text }}>
+                  <div key={i} onClick={() => { setDrug(s); setSuggestions([]); }}
+                    style={{ padding: '14px 16px', borderBottom: i < suggestions.length - 1 ? `1px solid ${C.border}` : 'none', cursor: 'pointer', fontFamily: fonts.body, fontSize: 15, color: C.text }}>
                     💊 {s}
                   </div>
-            )}
+                )}
               </div>
-          }
+            }
             {/* Prescribing doctor — links the medicine to a doctor (optional) */}
             <div style={{ marginTop: 14 }}>
               <div style={{ fontFamily: fonts.body, fontSize: 13, fontWeight: 700, color: C.textMuted, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 8 }}>
@@ -1367,15 +1368,15 @@ function AddMedicineScreen({ onDone, onClose, forMember }) {
           </div>
         }
         {step === 1 &&
-        <div>
+          <div>
             <h3 style={{ fontFamily: fonts.heading, fontSize: 22, fontWeight: 700, color: C.text, marginBottom: 6 }}>What's the dose?</h3>
             <p style={{ fontFamily: fonts.body, fontSize: 14, color: C.textMuted, marginBottom: 20 }}>Pick the form first, then the amount</p>
 
             {/* Unit selector — tablets or millilitres */}
             <div style={{ display: 'flex', gap: 10, marginBottom: 20 }}>
               {[
-                { id: 'tablet', icon: '💊', label: 'Tablets',     sub: 'Pills, capsules' },
-                { id: 'ml',     icon: '🥄', label: 'Millilitres', sub: 'Syrup, drops' },
+                { id: 'tablet', icon: '💊', label: 'Tablets', sub: 'Pills, capsules' },
+                { id: 'ml', icon: '🥄', label: 'Millilitres', sub: 'Syrup, drops' },
               ].map((u) => {
                 const active = doseUnit === u.id;
                 return (
@@ -1450,8 +1451,10 @@ function AddMedicineScreen({ onDone, onClose, forMember }) {
                       if (e.key === 'Escape') setDoseCustomOpen(false);
                     }}
                     placeholder="—"
-                    style={{ width: 56, height: 32, padding: 0, border: 'none', outline: 'none', background: 'transparent',
-                      fontFamily: fonts.body, fontSize: 15, fontWeight: 800, color: C.coral, textAlign: 'center' }} />
+                    style={{
+                      width: 56, height: 32, padding: 0, border: 'none', outline: 'none', background: 'transparent',
+                      fontFamily: fonts.body, fontSize: 15, fontWeight: 800, color: C.coral, textAlign: 'center'
+                    }} />
                   <span style={{ fontFamily: fonts.body, fontSize: 13, fontWeight: 600, color: C.coral }}>
                     {doseUnit === 'tablet' ? 'tab' : 'ml'}
                   </span>
@@ -1477,7 +1480,7 @@ function AddMedicineScreen({ onDone, onClose, forMember }) {
 
         {/* Step 2: Schedule */}
         {step === 2 &&
-        <div>
+          <div>
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 6 }}>
               <h3 style={{ fontFamily: fonts.heading, fontSize: 22, fontWeight: 700, color: C.text, margin: 0 }}>When to take it?</h3>
               {times.length > 0 && (
@@ -1563,11 +1566,11 @@ function AddMedicineScreen({ onDone, onClose, forMember }) {
 
               {/* Preset time slots */}
               {timeSlots.map((t) =>
-            <button key={t.id} onClick={() => toggleTime(t.id)} style={{
-              display: 'flex', alignItems: 'center', gap: 16, padding: '16px 18px',
-              borderRadius: 16, border: `2px solid ${times.includes(t.id) ? C.coral : C.border}`,
-              background: times.includes(t.id) ? C.coralLight : C.white, cursor: 'pointer'
-            }}>
+                <button key={t.id} onClick={() => toggleTime(t.id)} style={{
+                  display: 'flex', alignItems: 'center', gap: 16, padding: '16px 18px',
+                  borderRadius: 16, border: `2px solid ${times.includes(t.id) ? C.coral : C.border}`,
+                  background: times.includes(t.id) ? C.coralLight : C.white, cursor: 'pointer'
+                }}>
                   <span style={{ fontSize: 28 }}>{t.icon}</span>
                   <div style={{ textAlign: 'left', flex: 1 }}>
                     <div style={{ fontFamily: fonts.body, fontSize: 16, fontWeight: 700, color: times.includes(t.id) ? C.coral : C.text }}>{t.label}</div>
@@ -1575,16 +1578,16 @@ function AddMedicineScreen({ onDone, onClose, forMember }) {
                   </div>
                   {times.includes(t.id) && <span style={{ fontSize: 20, color: C.coral }}>✓</span>}
                 </button>
-            )}
+              )}
 
               {/* Added custom time slots */}
               {customTimes.map((t) =>
-            <div key={t.id} style={{
-              display: 'flex', alignItems: 'center', gap: 16, padding: '16px 18px',
-              borderRadius: 16,
-              border: `2px solid ${times.includes(t.id) ? C.coral : C.border}`,
-              background: times.includes(t.id) ? C.coralLight : C.white,
-            }}>
+                <div key={t.id} style={{
+                  display: 'flex', alignItems: 'center', gap: 16, padding: '16px 18px',
+                  borderRadius: 16,
+                  border: `2px solid ${times.includes(t.id) ? C.coral : C.border}`,
+                  background: times.includes(t.id) ? C.coralLight : C.white,
+                }}>
                   <button onClick={() => toggleTime(t.id)} style={{
                     display: 'flex', alignItems: 'center', gap: 16, flex: 1,
                     background: 'none', border: 'none', cursor: 'pointer', padding: 0, textAlign: 'left',
@@ -1606,7 +1609,7 @@ function AddMedicineScreen({ onDone, onClose, forMember }) {
                     color: C.textMuted, fontSize: 18, lineHeight: 1, padding: '4px 2px', flexShrink: 0,
                   }} title="Remove">×</button>
                 </div>
-            )}
+              )}
 
               {/* Add custom time — button or inline picker */}
               {!showTimePicker ? (
@@ -1690,14 +1693,14 @@ function AddMedicineScreen({ onDone, onClose, forMember }) {
             <div style={{ fontFamily: fonts.body, fontSize: 14, fontWeight: 600, color: C.text, marginBottom: 12 }}>Schedule type</div>
             <div style={{ display: 'flex', gap: 8 }}>
               {['Daily', 'Weekly', 'Cyclic'].map((s) =>
-            <button key={s} onClick={() => setSchedule(s.toLowerCase())} style={{
-              flex: 1, padding: '12px 8px', borderRadius: 12,
-              border: `2px solid ${schedule === s.toLowerCase() ? C.coral : C.border}`,
-              background: schedule === s.toLowerCase() ? C.coralLight : C.white,
-              color: schedule === s.toLowerCase() ? C.coral : C.text,
-              fontFamily: fonts.body, fontSize: 14, fontWeight: 600, cursor: 'pointer'
-            }}>{s}</button>
-            )}
+                <button key={s} onClick={() => setSchedule(s.toLowerCase())} style={{
+                  flex: 1, padding: '12px 8px', borderRadius: 12,
+                  border: `2px solid ${schedule === s.toLowerCase() ? C.coral : C.border}`,
+                  background: schedule === s.toLowerCase() ? C.coralLight : C.white,
+                  color: schedule === s.toLowerCase() ? C.coral : C.text,
+                  fontFamily: fonts.body, fontSize: 14, fontWeight: 600, cursor: 'pointer'
+                }}>{s}</button>
+              )}
             </div>
 
             {/* Weekly: day-of-week picker */}
@@ -1706,12 +1709,12 @@ function AddMedicineScreen({ onDone, onClose, forMember }) {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                   <div style={{ fontFamily: fonts.body, fontSize: 13, fontWeight: 700, color: C.text }}>Which days?</div>
                   <div style={{ display: 'flex', gap: 6 }}>
-                    <button onClick={() => setWeeklyDays([1,2,3,4,5])} style={{
+                    <button onClick={() => setWeeklyDays([1, 2, 3, 4, 5])} style={{
                       padding: '4px 10px', borderRadius: 8, border: `1px solid ${C.border}`,
                       background: C.white, fontFamily: fonts.body, fontSize: 11, fontWeight: 600,
                       color: C.textMuted, cursor: 'pointer',
                     }}>Weekdays</button>
-                    <button onClick={() => setWeeklyDays([0,6])} style={{
+                    <button onClick={() => setWeeklyDays([0, 6])} style={{
                       padding: '4px 10px', borderRadius: 8, border: `1px solid ${C.border}`,
                       background: C.white, fontFamily: fonts.body, fontSize: 11, fontWeight: 600,
                       color: C.textMuted, cursor: 'pointer',
@@ -1751,8 +1754,10 @@ function AddMedicineScreen({ onDone, onClose, forMember }) {
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
                       <input type="number" min={1} max={365} value={cyclicOn}
                         onChange={(e) => setCyclicOn(Math.max(1, Math.min(365, parseInt(e.target.value, 10) || 1)))}
-                        style={{ width: 48, padding: 0, border: 'none', outline: 'none', background: 'transparent',
-                          fontFamily: fonts.heading, fontSize: 22, fontWeight: 800, color: C.coral }} />
+                        style={{
+                          width: 48, padding: 0, border: 'none', outline: 'none', background: 'transparent',
+                          fontFamily: fonts.heading, fontSize: 22, fontWeight: 800, color: C.coral
+                        }} />
                       <span style={{ fontFamily: fonts.body, fontSize: 12, color: C.textMuted }}>days</span>
                     </div>
                   </div>
@@ -1762,16 +1767,18 @@ function AddMedicineScreen({ onDone, onClose, forMember }) {
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
                       <input type="number" min={0} max={365} value={cyclicOff}
                         onChange={(e) => setCyclicOff(Math.max(0, Math.min(365, parseInt(e.target.value, 10) || 0)))}
-                        style={{ width: 48, padding: 0, border: 'none', outline: 'none', background: 'transparent',
-                          fontFamily: fonts.heading, fontSize: 22, fontWeight: 800, color: C.text }} />
+                        style={{
+                          width: 48, padding: 0, border: 'none', outline: 'none', background: 'transparent',
+                          fontFamily: fonts.heading, fontSize: 22, fontWeight: 800, color: C.text
+                        }} />
                       <span style={{ fontFamily: fonts.body, fontSize: 12, color: C.textMuted }}>days</span>
                     </div>
                   </div>
                 </div>
                 <div style={{ marginTop: 10, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                   {[
-                    { label: '21 / 7',  on: 21, off: 7,  sub: 'Contraceptive' },
-                    { label: '5 / 2',   on: 5,  off: 2,  sub: 'Mon–Fri rest' },
+                    { label: '21 / 7', on: 21, off: 7, sub: 'Contraceptive' },
+                    { label: '5 / 2', on: 5, off: 2, sub: 'Mon–Fri rest' },
                     { label: '14 / 14', on: 14, off: 14, sub: 'Alternating' },
                   ].map((p) => {
                     const active = cyclicOn === p.on && cyclicOff === p.off;
@@ -1797,15 +1804,15 @@ function AddMedicineScreen({ onDone, onClose, forMember }) {
 
         {/* Step 3: Duration */}
         {step === 3 &&
-        <div>
+          <div>
             <h3 style={{ fontFamily: fonts.heading, fontSize: 22, fontWeight: 700, color: C.text, marginBottom: 6 }}>How long to take it?</h3>
             <p style={{ fontFamily: fonts.body, fontSize: 14, color: C.textMuted, marginBottom: 20 }}>Ongoing for chronic medicines, or a fixed course like antibiotics.</p>
             <div>
               <div style={{ fontFamily: fonts.body, fontSize: 14, fontWeight: 600, color: C.text, marginBottom: 12 }}>Course duration</div>
               <div style={{ display: 'flex', gap: 8 }}>
                 {[
-                  { id: 'ongoing', label: 'Ongoing',      sub: 'Chronic / long-term' },
-                  { id: 'fixed',   label: 'Fixed course',  sub: 'e.g. antibiotics' },
+                  { id: 'ongoing', label: 'Ongoing', sub: 'Chronic / long-term' },
+                  { id: 'fixed', label: 'Fixed course', sub: 'e.g. antibiotics' },
                 ].map(opt => (
                   <button key={opt.id} onClick={() => setCourseType(opt.id)} style={{
                     flex: 1, padding: '12px 10px', borderRadius: 14, cursor: 'pointer', textAlign: 'left',
@@ -1845,13 +1852,13 @@ function AddMedicineScreen({ onDone, onClose, forMember }) {
                     ) : (
                       <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                         <input autoFocus value={courseDaysInput}
-                          onChange={e => setCourseDaysInput(e.target.value.replace(/[^0-9]/g,''))}
-                          onBlur={() => { const v=parseInt(courseDaysInput,10); if(v>=1&&v<=365) setCourseDays(v); setCourseCustomOpen(false); }}
-                          onKeyDown={e => { if(e.key==='Enter'){ const v=parseInt(courseDaysInput,10); if(v>=1&&v<=365) setCourseDays(v); setCourseCustomOpen(false); } if(e.key==='Escape') setCourseCustomOpen(false); }}
+                          onChange={e => setCourseDaysInput(e.target.value.replace(/[^0-9]/g, ''))}
+                          onBlur={() => { const v = parseInt(courseDaysInput, 10); if (v >= 1 && v <= 365) setCourseDays(v); setCourseCustomOpen(false); }}
+                          onKeyDown={e => { if (e.key === 'Enter') { const v = parseInt(courseDaysInput, 10); if (v >= 1 && v <= 365) setCourseDays(v); setCourseCustomOpen(false); } if (e.key === 'Escape') setCourseCustomOpen(false); }}
                           placeholder="—"
-                          style={{ width:44, height:30, padding:'0 6px', borderRadius:8, border:`2px solid ${C.coral}`, background:C.coralLight, fontFamily:fonts.body, fontSize:13, fontWeight:800, color:C.coral, outline:'none', textAlign:'center' }}
+                          style={{ width: 44, height: 30, padding: '0 6px', borderRadius: 8, border: `2px solid ${C.coral}`, background: C.coralLight, fontFamily: fonts.body, fontSize: 13, fontWeight: 800, color: C.coral, outline: 'none', textAlign: 'center' }}
                         />
-                        <span style={{ fontFamily:fonts.body, fontSize:12, color:C.textMuted }}>d</span>
+                        <span style={{ fontFamily: fonts.body, fontSize: 12, color: C.textMuted }}>d</span>
                       </div>
                     )}
                   </div>
@@ -1864,6 +1871,37 @@ function AddMedicineScreen({ onDone, onClose, forMember }) {
                   </div>
                 </div>
               )}
+
+              {/* Quantity dispensed (optional) → consumption-aware refill reminder */}
+              {(() => {
+                const perDose = (() => { const m = String(dose || '').match(/(\d+(?:\.\d+)?)/); const n = m ? parseFloat(m[1]) : 1; return n > 0 ? n : 1; })();
+                const perDay = Math.max(1, (times || []).length);
+                const frac = schedule === 'weekly' ? ((weeklyDays || []).length ? weeklyDays.length / 7 : 1)
+                  : schedule === 'cyclic' ? (cyclicOn > 0 ? cyclicOn / (cyclicOn + cyclicOff) : 1) : 1;
+                const dailyUnits = perDose * perDay * frac;
+                const q = parseInt(quantity, 10);
+                const days = q > 0 && dailyUnits > 0 ? Math.max(1, Math.floor(q / dailyUnits)) : null;
+                return (
+                  <div style={{ marginTop: 22 }}>
+                    <div style={{ fontFamily: fonts.body, fontSize: 14, fontWeight: 600, color: C.text, marginBottom: 4 }}>
+                      Quantity dispensed <span style={{ fontWeight: 500, color: C.textMuted }}>· optional</span>
+                    </div>
+                    <div style={{ fontFamily: fonts.body, fontSize: 12, color: C.textMuted, marginBottom: 10 }}>
+                      How many tablets/units you were given. We’ll remind you to refill about a week before they run out.
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <input value={quantity} inputMode="numeric"
+                        onChange={e => setQuantity(e.target.value.replace(/[^0-9]/g, '').slice(0, 4))}
+                        placeholder="e.g. 30"
+                        style={{ width: 90, height: 44, padding: '0 12px', borderRadius: 12, border: `2px solid ${quantity ? C.coral : C.border}`, background: quantity ? C.coralLight : C.white, fontFamily: fonts.body, fontSize: 16, fontWeight: 700, color: C.text, outline: 'none', textAlign: 'center' }}
+                      />
+                      <span style={{ fontFamily: fonts.body, fontSize: 13, color: C.textMuted }}>
+                        {days ? `≈ lasts ${days} day${days === 1 ? '' : 's'}` : 'units'}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
 
           </div>
@@ -1871,48 +1909,48 @@ function AddMedicineScreen({ onDone, onClose, forMember }) {
 
         {/* Step 4: Meal */}
         {step === 4 &&
-        <div>
+          <div>
             <h3 style={{ fontFamily: fonts.heading, fontSize: 22, fontWeight: 700, color: C.text, marginBottom: 6 }}>Meal context</h3>
             <p style={{ fontFamily: fonts.body, fontSize: 14, color: C.textMuted, marginBottom: 20 }}>When should this be taken relative to food?</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {mealOptions.map((m) =>
-            <button key={m.id} onClick={() => setMeal(m.id)} style={{
-              display: 'flex', alignItems: 'center', gap: 16, padding: '18px 20px',
-              borderRadius: 16, border: `2px solid ${meal === m.id ? C.coral : C.border}`,
-              background: meal === m.id ? C.coralLight : C.white, cursor: 'pointer'
-            }}>
+                <button key={m.id} onClick={() => setMeal(m.id)} style={{
+                  display: 'flex', alignItems: 'center', gap: 16, padding: '18px 20px',
+                  borderRadius: 16, border: `2px solid ${meal === m.id ? C.coral : C.border}`,
+                  background: meal === m.id ? C.coralLight : C.white, cursor: 'pointer'
+                }}>
                   <span style={{ fontSize: 28 }}>{m.icon}</span>
                   <span style={{ fontFamily: fonts.body, fontSize: 16, fontWeight: 600, color: meal === m.id ? C.coral : C.text, flex: 1, textAlign: 'left' }}>{m.label}</span>
                   {meal === m.id && <span style={{ fontSize: 20, color: C.coral }}>✓</span>}
                 </button>
-            )}
+              )}
             </div>
           </div>
         }
         {/* Step 5: Criticality — improvement #5 */}
         {step === 5 &&
-        <div>
+          <div>
             <h3 style={{ fontFamily: fonts.heading, fontSize: 22, fontWeight: 700, color: C.text, marginBottom: 6 }}>How critical is this medicine?</h3>
             <p style={{ fontFamily: fonts.body, fontSize: 14, color: C.textMuted, marginBottom: 20 }}>This controls how aggressively we'll alert you</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {[
-            { id: 'critical', icon: '🚨', label: 'Critical', desc: 'Push → loud alarm → phone call → family alert', color: C.red, bg: C.redLight },
-            { id: 'standard', icon: '🔔', label: 'Standard', desc: 'Push → louder alarm. No phone calls.', color: C.coral, bg: C.coralLight },
-            { id: 'gentle', icon: '🌱', label: 'Gentle', desc: 'Single push reminder. No escalation.', color: C.sage, bg: C.sageLight }].
-            map((opt) =>
-            <button key={opt.id} onClick={() => setCriticality(opt.id)} style={{
-              display: 'flex', alignItems: 'flex-start', gap: 14, padding: '16px 18px',
-              borderRadius: 16, border: `2px solid ${criticality === opt.id ? opt.color : C.border}`,
-              background: criticality === opt.id ? opt.bg : C.white, cursor: 'pointer', textAlign: 'left'
-            }}>
-                  <span style={{ fontSize: 28 }}>{opt.icon}</span>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontFamily: fonts.body, fontSize: 16, fontWeight: 700, color: criticality === opt.id ? opt.color : C.text, marginBottom: 4 }}>{opt.label}</div>
-                    <div style={{ fontFamily: fonts.body, fontSize: 13, color: C.textMuted, lineHeight: 1.4 }}>{opt.desc}</div>
-                  </div>
-                  {criticality === opt.id && <span style={{ fontSize: 20, color: opt.color }}>✓</span>}
-                </button>
-            )}
+                { id: 'critical', icon: '🚨', label: 'Critical', desc: 'Push → loud alarm → phone call → family alert', color: C.red, bg: C.redLight },
+                { id: 'standard', icon: '🔔', label: 'Standard', desc: 'Push → louder alarm. No phone calls.', color: C.coral, bg: C.coralLight },
+                { id: 'gentle', icon: '🌱', label: 'Gentle', desc: 'Single push reminder. No escalation.', color: C.sage, bg: C.sageLight }].
+                map((opt) =>
+                  <button key={opt.id} onClick={() => setCriticality(opt.id)} style={{
+                    display: 'flex', alignItems: 'flex-start', gap: 14, padding: '16px 18px',
+                    borderRadius: 16, border: `2px solid ${criticality === opt.id ? opt.color : C.border}`,
+                    background: criticality === opt.id ? opt.bg : C.white, cursor: 'pointer', textAlign: 'left'
+                  }}>
+                    <span style={{ fontSize: 28 }}>{opt.icon}</span>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontFamily: fonts.body, fontSize: 16, fontWeight: 700, color: criticality === opt.id ? opt.color : C.text, marginBottom: 4 }}>{opt.label}</div>
+                      <div style={{ fontFamily: fonts.body, fontSize: 13, color: C.textMuted, lineHeight: 1.4 }}>{opt.desc}</div>
+                    </div>
+                    {criticality === opt.id && <span style={{ fontSize: 20, color: opt.color }}>✓</span>}
+                  </button>
+                )}
             </div>
             <div style={{ marginTop: 16, padding: '12px 14px', borderRadius: 12, background: C.warmGrayLight, fontFamily: fonts.body, fontSize: 12, color: C.textMuted, lineHeight: 1.5 }}>
               💡 Vitamins and supplements work best as <strong>Gentle</strong>. Blood thinners and BP meds should usually be <strong>Critical</strong>.
@@ -1928,11 +1966,12 @@ function AddMedicineScreen({ onDone, onClose, forMember }) {
             const customTimesMap = Object.fromEntries(customTimes.map(t => [t.id, t.time]));
             onDone({
               drug, dose, times, meal, criticality, customTimesMap, courseType, courseDays,
+              quantity: parseInt(quantity, 10) > 0 ? parseInt(quantity, 10) : null,
               doctor: doctor.trim() || null,
               schedule,
               weeklyDays: schedule === 'weekly' ? weeklyDays : null,
-              cyclicOn:   schedule === 'cyclic' ? cyclicOn   : null,
-              cyclicOff:  schedule === 'cyclic' ? cyclicOff  : null,
+              cyclicOn: schedule === 'cyclic' ? cyclicOn : null,
+              cyclicOff: schedule === 'cyclic' ? cyclicOff : null,
             });
           }}
           disabled={
@@ -1942,7 +1981,7 @@ function AddMedicineScreen({ onDone, onClose, forMember }) {
             step === 3 && courseType === 'fixed' && (!courseDays || courseDays < 1) ||
             step === 4 && !meal
           }>
-          
+
           {step < 4 ? 'Next step' : '✓ Add Medicine'}
         </Btn>
       </div>
@@ -1957,7 +1996,7 @@ function AuthScreen({ onLogin, onSignUp, showDemoHints = false, invite = null, j
   const [mode, setMode] = useState(
     (invite && invite.existing) ? 'login' : (invite || joinPharmacy) ? 'signup' : 'welcome'
   ); // 'welcome' | 'login' | 'signup'
-  const [phone, setPhone] = useState((invite && invite.existing && invite.phone) || '');
+  const [phone, setPhone] = useState((invite && invite.phone) || '');
   const [otp, setOtp] = useState(['', '', '', '']);
   const [otpSent, setOtpSent] = useState(false);
   const [name, setName] = useState(invite?.name || '');
@@ -1977,7 +2016,7 @@ function AuthScreen({ onLogin, onSignUp, showDemoHints = false, invite = null, j
   const [busy, setBusy] = useState(false);
 
   const sendOtp = async () => {
-    if (phone.length !== 10) {setError('Enter a valid 10-digit number');return;}
+    if (phone.length !== 10) { setError('Enter a valid 10-digit number'); return; }
     setError('');
     const api = window.SaathiPillAPI;
     if (api && api.enabled) {
@@ -1995,7 +2034,7 @@ function AuthScreen({ onLogin, onSignUp, showDemoHints = false, invite = null, j
 
   const verifyOtp = async () => {
     const code = otp.join('');
-    if (code.length < 4) {setError('Enter the 4-digit OTP');return;}
+    if (code.length < 4) { setError('Enter the 4-digit OTP'); return; }
     setError('');
     const api = window.SaathiPillAPI;
     if (api && api.enabled) {
@@ -2014,8 +2053,8 @@ function AuthScreen({ onLogin, onSignUp, showDemoHints = false, invite = null, j
         return;
       }
     }
-    if (mode === 'login') onLogin();else
-    onSignUp(name);
+    if (mode === 'login') onLogin(); else
+      onSignUp(name);
   };
 
   const inputStyle = {
@@ -2050,21 +2089,21 @@ function AuthScreen({ onLogin, onSignUp, showDemoHints = false, invite = null, j
 
       {/* ── Welcome screen ── */}
       {mode === 'welcome' &&
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
           {/* Hero */}
           <div style={{
-          flex: 1, background: `linear-gradient(160deg, #2A6FB0 0%, #1D62A6 60%, #163F6E 100%)`,
-          display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-          padding: '48px 32px 40px', position: 'relative', overflow: 'hidden'
-        }}>
+            flex: 1, background: `linear-gradient(160deg, #2A6FB0 0%, #1D62A6 60%, #163F6E 100%)`,
+            display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+            padding: '48px 32px 40px', position: 'relative', overflow: 'hidden'
+          }}>
             <div style={{ position: 'absolute', top: -60, right: -60, width: 200, height: 200, borderRadius: '50%', background: 'rgba(255,255,255,0.08)' }} />
             <div style={{ position: 'absolute', bottom: -80, left: -40, width: 240, height: 240, borderRadius: '50%', background: 'rgba(255,255,255,0.06)' }} />
 
             <div style={{
-            width: 88, height: 88, borderRadius: 26, background: 'rgba(255,255,255,0.2)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 44,
-            boxShadow: '0 8px 32px rgba(0,0,0,0.15)', marginBottom: 24
-          }}>💊</div>
+              width: 88, height: 88, borderRadius: 26, background: 'rgba(255,255,255,0.2)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 44,
+              boxShadow: '0 8px 32px rgba(0,0,0,0.15)', marginBottom: 24
+            }}>💊</div>
 
             <div style={{ fontFamily: fonts.heading, fontSize: 34, fontWeight: 800, color: '#fff', textAlign: 'center', marginBottom: 10, letterSpacing: '-0.02em' }}>
               Arogya
@@ -2076,8 +2115,8 @@ function AuthScreen({ onLogin, onSignUp, showDemoHints = false, invite = null, j
             {/* Trust badges */}
             <div style={{ display: 'flex', gap: 10, marginTop: 28, flexWrap: 'wrap', justifyContent: 'center' }}>
               {['100% Free', 'Works Offline', 'No Ads'].map((b) =>
-            <div key={b} style={{ padding: '6px 14px', borderRadius: 20, background: 'rgba(255,255,255,0.18)', fontFamily: fonts.body, fontSize: 12, fontWeight: 600, color: '#fff' }}>{b}</div>
-            )}
+                <div key={b} style={{ padding: '6px 14px', borderRadius: 20, background: 'rgba(255,255,255,0.18)', fontFamily: fonts.body, fontSize: 12, fontWeight: 600, color: '#fff' }}>{b}</div>
+              )}
             </div>
           </div>
 
@@ -2099,11 +2138,11 @@ function AuthScreen({ onLogin, onSignUp, showDemoHints = false, invite = null, j
 
       {/* ── Login / Sign Up shared OTP flow ── */}
       {(mode === 'login' || mode === 'signup') &&
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
           {/* Back header */}
           <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', gap: 12 }}>
-            <button onClick={() => {setMode('welcome');setOtpSent(false);setPhone('');setOtp(['', '', '', '']);setError('');}}
-          style={{ width: 40, height: 40, borderRadius: 12, background: C.warmGrayLight, border: 'none', fontSize: 18, cursor: 'pointer' }}>←</button>
+            <button onClick={() => { setMode('welcome'); setOtpSent(false); setPhone(''); setOtp(['', '', '', '']); setError(''); }}
+              style={{ width: 40, height: 40, borderRadius: 12, background: C.warmGrayLight, border: 'none', fontSize: 18, cursor: 'pointer' }}>←</button>
             <div>
               <div style={{ fontFamily: fonts.heading, fontSize: 18, fontWeight: 700, color: C.text }}>
                 {mode === 'login' ? 'Welcome back' : 'Create account'}
@@ -2118,7 +2157,7 @@ function AuthScreen({ onLogin, onSignUp, showDemoHints = false, invite = null, j
 
             {/* Pharmacy QR banner — shown when arriving via a counter QR scan */}
             {joinPharmacy && !invite && mode === 'signup' && !otpSent &&
-          <div style={{ padding: '14px 16px', borderRadius: 14, background: C.sageLight, border: `1px solid ${C.sage}44`, display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+              <div style={{ padding: '14px 16px', borderRadius: 14, background: C.sageLight, border: `1px solid ${C.sage}44`, display: 'flex', gap: 12, alignItems: 'flex-start' }}>
                 <span style={{ fontSize: 22 }}>🏥</span>
                 <div>
                   <div style={{ fontFamily: fonts.body, fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 2 }}>
@@ -2129,11 +2168,11 @@ function AuthScreen({ onLogin, onSignUp, showDemoHints = false, invite = null, j
                   </div>
                 </div>
               </div>
-          }
+            }
 
             {/* Caregiver invite banner — shown when arriving via a family invite link */}
             {invite && !otpSent &&
-          <div style={{ padding: '14px 16px', borderRadius: 14, background: C.sageLight, border: `1px solid ${C.sage}44`, display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+              <div style={{ padding: '14px 16px', borderRadius: 14, background: C.sageLight, border: `1px solid ${C.sage}44`, display: 'flex', gap: 12, alignItems: 'flex-start' }}>
                 <span style={{ fontSize: 22 }}>🤝</span>
                 <div>
                   <div style={{ fontFamily: fonts.body, fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 2 }}>
@@ -2146,72 +2185,72 @@ function AuthScreen({ onLogin, onSignUp, showDemoHints = false, invite = null, j
                   </div>
                 </div>
               </div>
-          }
+            }
 
             {/* Sign up — name field */}
             {mode === 'signup' && !otpSent &&
-          <div>
+              <div>
                 <label style={{ fontFamily: fonts.body, fontSize: 14, fontWeight: 600, color: C.text, display: 'block', marginBottom: 8 }}>Your name</label>
                 <input
-              value={name} onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Shreyas Kumar"
-              style={{ ...inputStyle, borderColor: name ? C.coral : C.border }} />
-            
+                  value={name} onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g. Shreyas Kumar"
+                  style={{ ...inputStyle, borderColor: name ? C.coral : C.border }} />
+
               </div>
-          }
+            }
 
             {/* Phone number */}
             {!otpSent &&
-          <div>
+              <div>
                 <label style={{ fontFamily: fonts.body, fontSize: 14, fontWeight: 600, color: C.text, display: 'block', marginBottom: 8 }}>Mobile number</label>
                 <div style={{ display: 'flex', gap: 10 }}>
                   <div style={{
-                height: 52, padding: '0 14px', borderRadius: 14,
-                border: `2px solid ${C.border}`, background: C.white,
-                display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0,
-                fontFamily: fonts.body, fontSize: 15, color: C.text
-              }}>🇮🇳 +91</div>
+                    height: 52, padding: '0 14px', borderRadius: 14,
+                    border: `2px solid ${C.border}`, background: C.white,
+                    display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0,
+                    fontFamily: fonts.body, fontSize: 15, color: C.text
+                  }}>🇮🇳 +91</div>
                   <input
-                value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                placeholder="98765 43210" type="tel"
-                style={{ ...inputStyle, flex: 1, borderColor: phone.length === 10 ? C.coral : C.border }} />
-              
+                    value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                    placeholder="98765 43210" type="tel"
+                    style={{ ...inputStyle, flex: 1, borderColor: phone.length === 10 ? C.coral : C.border }} />
+
                 </div>
                 {error && <div style={{ fontFamily: fonts.body, fontSize: 13, color: C.red, marginTop: 6 }}>{error}</div>}
               </div>
-          }
+            }
 
             {/* OTP entry */}
             {otpSent &&
-          <div>
+              <div>
                 <div style={{ fontFamily: fonts.body, fontSize: 15, color: C.textMuted, marginBottom: 20, lineHeight: 1.6 }}>
                   OTP sent to <strong style={{ color: C.text }}>+91 {phone}</strong>.{' '}
                   <span onClick={() => setOtpSent(false)} style={{ color: C.coral, cursor: 'pointer', textDecoration: 'underline' }}>Change</span>
                 </div>
                 {devCode &&
-                <div style={{ marginBottom: 16, padding: '10px 14px', borderRadius: 12, background: C.amberLight, border: `1px solid ${C.amber}44`, fontFamily: fonts.body, fontSize: 13, color: C.text }}>
-                  🔑 Dev mode — your code is <strong style={{ letterSpacing: '0.1em' }}>{devCode}</strong> (a real SMS gateway replaces this in production)
-                </div>
+                  <div style={{ marginBottom: 16, padding: '10px 14px', borderRadius: 12, background: C.amberLight, border: `1px solid ${C.amber}44`, fontFamily: fonts.body, fontSize: 13, color: C.text }}>
+                    🔑 Dev mode — your code is <strong style={{ letterSpacing: '0.1em' }}>{devCode}</strong> (a real SMS gateway replaces this in production)
+                  </div>
                 }
 
                 {/* 4-digit OTP boxes */}
                 <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginBottom: 8 }}>
                   {otp.map((digit, idx) =>
-              <input
-                key={idx}
-                ref={otpRefs[idx]}
-                value={digit}
-                onChange={(e) => handleOtpChange(e.target.value, idx)}
-                onKeyDown={(e) => {if (e.key === 'Backspace' && !digit && idx > 0) otpRefs[idx - 1].current?.focus();}}
-                maxLength={1} type="tel"
-                style={{
-                  width: 58, height: 64, textAlign: 'center', borderRadius: 16,
-                  border: `2px solid ${digit ? C.coral : C.border}`, background: C.white,
-                  fontFamily: fonts.heading, fontSize: 28, fontWeight: 700, color: C.text,
-                  outline: 'none', transition: 'border-color 0.2s'
-                }} />
+                    <input
+                      key={idx}
+                      ref={otpRefs[idx]}
+                      value={digit}
+                      onChange={(e) => handleOtpChange(e.target.value, idx)}
+                      onKeyDown={(e) => { if (e.key === 'Backspace' && !digit && idx > 0) otpRefs[idx - 1].current?.focus(); }}
+                      maxLength={1} type="tel"
+                      style={{
+                        width: 58, height: 64, textAlign: 'center', borderRadius: 16,
+                        border: `2px solid ${digit ? C.coral : C.border}`, background: C.white,
+                        fontFamily: fonts.heading, fontSize: 28, fontWeight: 700, color: C.text,
+                        outline: 'none', transition: 'border-color 0.2s'
+                      }} />
 
-              )}
+                  )}
                 </div>
 
                 {error && <div style={{ fontFamily: fonts.body, fontSize: 13, color: C.red, marginTop: 6, textAlign: 'center' }}>{error}</div>}
@@ -2223,37 +2262,37 @@ function AuthScreen({ onLogin, onSignUp, showDemoHints = false, invite = null, j
 
                 {/* Demo hint — gated by Tweak (improvement #12) */}
                 {showDemoHints &&
-            <div style={{ marginTop: 16, padding: '12px 16px', borderRadius: 12, background: C.amberLight, border: `1px solid ${C.amber}33` }}>
+                  <div style={{ marginTop: 16, padding: '12px 16px', borderRadius: 12, background: C.amberLight, border: `1px solid ${C.amber}33` }}>
                     <div style={{ fontFamily: fonts.body, fontSize: 12, color: C.text }}>
                       💡 <strong>Demo:</strong> Enter any 4 digits to {mode === 'login' ? 'log in' : 'sign up'}
                     </div>
                   </div>
-            }
+                }
               </div>
-          }
+            }
 
             <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 12 }}>
               {!otpSent ?
-            <Btn onClick={sendOtp} disabled={mode === 'signup' ? !name || phone.length !== 10 : phone.length !== 10}>
+                <Btn onClick={sendOtp} disabled={mode === 'signup' ? !name || phone.length !== 10 : phone.length !== 10}>
                   Send OTP
                 </Btn> :
 
-            <Btn onClick={verifyOtp} disabled={otp.join('').length < 4}>
+                <Btn onClick={verifyOtp} disabled={otp.join('').length < 4}>
                   {mode === 'login' ? 'Log in →' : 'Create account →'}
                 </Btn>
-            }
+              }
 
               {mode === 'login' ?
-            <div style={{ textAlign: 'center' }}>
+                <div style={{ textAlign: 'center' }}>
                   <span style={{ fontFamily: fonts.body, fontSize: 14, color: C.textMuted }}>New to Arogya? </span>
-                  <span onClick={() => {setMode('signup');setOtpSent(false);setPhone('');setOtp(['', '', '', '']);setError('');}} style={{ fontFamily: fonts.body, fontSize: 14, color: C.coral, fontWeight: 700, cursor: 'pointer' }}>Sign up free</span>
+                  <span onClick={() => { setMode('signup'); setOtpSent(false); setPhone(''); setOtp(['', '', '', '']); setError(''); }} style={{ fontFamily: fonts.body, fontSize: 14, color: C.coral, fontWeight: 700, cursor: 'pointer' }}>Sign up free</span>
                 </div> :
 
-            <div style={{ textAlign: 'center' }}>
+                <div style={{ textAlign: 'center' }}>
                   <span style={{ fontFamily: fonts.body, fontSize: 14, color: C.textMuted }}>Already have an account? </span>
-                  <span onClick={() => {setMode('login');setOtpSent(false);setPhone('');setOtp(['', '', '', '']);setError('');}} style={{ fontFamily: fonts.body, fontSize: 14, color: C.coral, fontWeight: 700, cursor: 'pointer' }}>Log in</span>
+                  <span onClick={() => { setMode('login'); setOtpSent(false); setPhone(''); setOtp(['', '', '', '']); setError(''); }} style={{ fontFamily: fonts.body, fontSize: 14, color: C.coral, fontWeight: 700, cursor: 'pointer' }}>Log in</span>
                 </div>
-            }
+              }
             </div>
           </div>
         </div>
@@ -2295,7 +2334,7 @@ function EditMedicineScreen({ med, onClose, onSave }) {
   const presets = ['8:00 AM', '1:00 PM', '5:00 PM', '9:00 PM'];
   // Multi-select: tick every moment you want a reminder at.
   const remindOptions = [
-    [0,  '🔔', 'At the scheduled time'],
+    [0, '🔔', 'At the scheduled time'],
     [10, '⏳', '10 minutes early'],
     [30, '⏳', '30 minutes early'],
   ];
