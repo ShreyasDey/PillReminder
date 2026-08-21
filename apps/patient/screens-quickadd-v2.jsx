@@ -247,7 +247,10 @@ function AddAppointmentScreen({ onClose, onDone }) {
   const [time, setTime] = useStateQA(null);
   const [location, setLocation] = useStateQA('');
   const [reason, setReason] = useStateQA('');
-  const [reminderLead, setReminderLead] = useStateQA('1d'); // 'none' | '1h' | '1d' | '2d'
+  const [reminderLead, setReminderLead] = useStateQA('1d'); // 'none' | '0m' (at time) | '1h' | '1d' | '2d' | custom e.g. '45m'
+  const [customLeadOpen, setCustomLeadOpen] = useStateQA(false);
+  const [customLeadNum, setCustomLeadNum] = useStateQA('30');
+  const [customLeadUnit, setCustomLeadUnit] = useStateQA('m'); // 'm' | 'h' | 'd'
 
   // Build a 7-day strip starting today
   const today = new Date();
@@ -406,20 +409,50 @@ function AddAppointmentScreen({ onClose, onDone }) {
           )}
         </div>
 
-        {/* Location */}
+        {/* Location — doubles as a Google Maps search */}
         <div style={{ fontFamily: fonts.body, fontSize: 13, fontWeight: 700, color: C.textMuted, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>Location <span style={{ color: C.textMuted, fontWeight: 500, textTransform: 'none', letterSpacing: 0 }}>(optional)</span></div>
-        <input
-          value={location}
-          onChange={(e) => setLocation(e.target.value)}
-          placeholder="Apollo Clinic, Indiranagar"
-          style={{
-            width: '100%', padding: '14px 16px', borderRadius: 14,
-            border: `1.5px solid ${C.border}`,
-            background: C.white,
-            fontFamily: fonts.body, fontSize: 15, color: C.text,
-            outline: 'none',
-          }}
-        />
+        <div style={{ position: 'relative' }}>
+          <input
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && location.trim()) { e.preventDefault(); openInMaps(location); } }}
+            placeholder="Search clinic or hospital on Maps"
+            style={{
+              width: '100%', boxSizing: 'border-box',
+              padding: '14px 46px 14px 16px', borderRadius: 14,
+              border: `1.5px solid ${C.border}`,
+              background: C.white,
+              fontFamily: fonts.body, fontSize: 15, color: C.text,
+              outline: 'none',
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => openInMaps(location)}
+            disabled={!location.trim()}
+            title="Search on Google Maps"
+            style={{
+              position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)',
+              width: 34, height: 34, borderRadius: 10, border: 'none',
+              background: location.trim() ? C.coralLight : 'transparent',
+              color: location.trim() ? C.coralDark : C.textMuted,
+              fontSize: 16, cursor: location.trim() ? 'pointer' : 'default',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}
+          >🔍</button>
+        </div>
+        {location.trim() && (
+          <button
+            type="button"
+            onClick={() => openInMaps(location)}
+            style={{
+              marginTop: 8, padding: '8px 12px', borderRadius: 10,
+              border: `1px solid ${C.border}`, background: C.white,
+              display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer',
+              fontFamily: fonts.body, fontSize: 12, fontWeight: 700, color: C.coralDark,
+            }}
+          >📍 Find “{location.trim()}” on Google Maps ↗</button>
+        )}
 
         {/* Reason */}
         <div style={{ fontFamily: fonts.body, fontSize: 13, fontWeight: 700, color: C.textMuted, textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: 20, marginBottom: 10 }}>Reason for visit <span style={{ color: C.textMuted, fontWeight: 500, textTransform: 'none', letterSpacing: 0 }}>(optional)</span></div>
@@ -438,20 +471,21 @@ function AddAppointmentScreen({ onClose, onDone }) {
 
         {/* Reminder lead */}
         <div style={{ fontFamily: fonts.body, fontSize: 13, fontWeight: 700, color: C.textMuted, textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: 20, marginBottom: 10 }}>Remind me</div>
-        <div style={{ display: 'flex', gap: 6 }}>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {[
             { id: 'none', label: 'Off' },
+            { id: '0m',   label: 'At time' },
             { id: '1h',   label: '1 h before' },
             { id: '1d',   label: '1 day' },
             { id: '2d',   label: '2 days' },
           ].map(opt => {
-            const on = reminderLead === opt.id;
+            const on = !customLeadOpen && reminderLead === opt.id;
             return (
               <button
                 key={opt.id}
-                onClick={() => setReminderLead(opt.id)}
+                onClick={() => { setCustomLeadOpen(false); setReminderLead(opt.id); }}
                 style={{
-                  flex: 1, padding: '10px 6px', borderRadius: 10,
+                  flex: '1 1 28%', padding: '10px 6px', borderRadius: 10,
                   border: `1.5px solid ${on ? C.coral : C.border}`,
                   background: on ? C.coralLight : C.white,
                   color: on ? C.coralDark : C.text,
@@ -462,6 +496,70 @@ function AddAppointmentScreen({ onClose, onDone }) {
               >{opt.label}</button>
             );
           })}
+          <button
+            onClick={() => {
+              setCustomLeadOpen(true);
+              setReminderLead(`${Math.max(1, parseInt(customLeadNum, 10) || 1)}${customLeadUnit}`);
+            }}
+            style={{
+              flex: '1 1 28%', padding: '10px 6px', borderRadius: 10,
+              border: `1.5px solid ${customLeadOpen ? C.coral : C.border}`,
+              background: customLeadOpen ? C.coralLight : C.white,
+              color: customLeadOpen ? C.coralDark : C.text,
+              fontFamily: fonts.body, fontSize: 12, fontWeight: 700,
+              cursor: 'pointer', transition: 'all 0.15s',
+            }}
+          >Custom</button>
+        </div>
+
+        {customLeadOpen && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10 }}>
+            <input
+              value={customLeadNum}
+              inputMode="numeric"
+              onChange={(e) => {
+                const v = e.target.value.replace(/[^0-9]/g, '').slice(0, 3);
+                setCustomLeadNum(v);
+                setReminderLead(`${Math.max(1, parseInt(v, 10) || 1)}${customLeadUnit}`);
+              }}
+              placeholder="30"
+              style={{
+                width: 70, padding: '11px 12px', borderRadius: 12,
+                border: `1.5px solid ${C.coral}`, background: C.coralLight,
+                fontFamily: fonts.body, fontSize: 15, fontWeight: 800, color: C.coralDark,
+                outline: 'none', textAlign: 'center',
+              }}
+            />
+            <div style={{ display: 'flex', gap: 6, flex: 1 }}>
+              {[
+                { id: 'm', label: 'minutes' },
+                { id: 'h', label: 'hours' },
+                { id: 'd', label: 'days' },
+              ].map(u => {
+                const on = customLeadUnit === u.id;
+                return (
+                  <button
+                    key={u.id}
+                    onClick={() => {
+                      setCustomLeadUnit(u.id);
+                      setReminderLead(`${Math.max(1, parseInt(customLeadNum, 10) || 1)}${u.id}`);
+                    }}
+                    style={{
+                      flex: 1, padding: '11px 4px', borderRadius: 10,
+                      border: `1.5px solid ${on ? C.coral : C.border}`,
+                      background: on ? C.coralLight : C.white,
+                      color: on ? C.coralDark : C.text,
+                      fontFamily: fonts.body, fontSize: 12, fontWeight: 700,
+                      cursor: 'pointer', transition: 'all 0.15s',
+                    }}
+                  >{u.label}</button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+        <div style={{ marginTop: 8, fontFamily: fonts.body, fontSize: 12, color: C.textMuted }}>
+          {reminderLead === 'none' ? 'No reminder for this visit.' : `Reminds you ${formatLead(reminderLead)}.`}
         </div>
 
         <div style={{ marginTop: 18, padding: '12px 14px', borderRadius: 12, background: C.warmGrayLight, fontFamily: fonts.body, fontSize: 12, color: C.textMuted, lineHeight: 1.5 }}>
@@ -519,7 +617,42 @@ const SPECIALTY_META = {
   other:   { icon: '👨‍⚕️', label: 'Specialist' },
 };
 
-const REMINDER_LEAD_LABEL = { none: 'No reminder', '1h': '1 hour before', '1d': '1 day before', '2d': '2 days before' };
+// Google Maps search URL for a place name — the official cross-platform link
+// (opens the Maps app on mobile, maps.google.com on desktop). No API key needed.
+function mapsSearchUrl(query) {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(String(query || '').trim())}`;
+}
+
+// Google Maps directions URL to a destination place name.
+function mapsDirectionsUrl(query) {
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(String(query || '').trim())}`;
+}
+
+// Open a Google Maps search for `query` in a new tab / the Maps app.
+function openInMaps(query) {
+  const q = String(query || '').trim();
+  if (!q) return;
+  window.open(mapsSearchUrl(q), '_blank', 'noopener,noreferrer');
+}
+
+// Open turn-by-turn Google Maps directions to `query`.
+function openDirections(query) {
+  const q = String(query || '').trim();
+  if (!q) return;
+  window.open(mapsDirectionsUrl(q), '_blank', 'noopener,noreferrer');
+}
+
+// Human phrase for any reminder lead — presets or a custom value like '45m'.
+function formatLead(lead) {
+  if (!lead || lead === 'none') return 'No reminder';
+  if (lead === '0m') return 'at the appointment time';
+  const m = String(lead).match(/^(\d+)\s*([dhm])$/i);
+  if (!m) return '1 day before';
+  const n = parseInt(m[1], 10);
+  if (n === 0) return 'at the appointment time';
+  const unit = m[2].toLowerCase() === 'd' ? 'day' : m[2].toLowerCase() === 'h' ? 'hour' : 'minute';
+  return `${n} ${unit}${n === 1 ? '' : 's'} before`;
+}
 
 // ── HOME: Upcoming Appointment Card ──
 function UpcomingAppointmentCard({ appointment, onOpenReminder, onTap }) {
@@ -567,7 +700,7 @@ function UpcomingAppointmentCard({ appointment, onOpenReminder, onTap }) {
         </div>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 6, padding: '2px 8px', borderRadius: 6, background: C.warmGrayLight, fontFamily: fonts.body, fontSize: 10, fontWeight: 700, color: C.textMuted }}>
           <span style={{ fontSize: 11 }}>🔔</span>
-          {appointment.reminderLead === 'none' ? 'No reminder' : `Reminds ${REMINDER_LEAD_LABEL[appointment.reminderLead] || '1 day before'}`}
+          {appointment.reminderLead === 'none' ? 'No reminder' : (formatLead(appointment.reminderLead) === 'at the appointment time' ? 'Reminds at appointment time' : `Reminds ${formatLead(appointment.reminderLead)}`)}
         </div>
       </div>
     </div>
@@ -624,21 +757,27 @@ function AppointmentReminderModal({ appointment, onSnooze, onDismiss, onDirectio
         </div>
       </div>
 
-      {/* Where */}
+      {/* Where — tap to open a Google Maps search for the place */}
       {appointment.location && (
-        <div style={{
-          width: '100%', maxWidth: 320,
-          background: 'rgba(255,255,255,0.16)',
-          borderRadius: 18, padding: '16px 18px',
-          marginBottom: 12,
-          display: 'flex', alignItems: 'center', gap: 14,
-        }}>
+        <button
+          type="button"
+          onClick={() => openInMaps(appointment.location)}
+          title="Open in Google Maps"
+          style={{
+            width: '100%', maxWidth: 320,
+            background: 'rgba(255,255,255,0.16)',
+            borderRadius: 18, padding: '16px 18px',
+            marginBottom: 12, border: 'none', cursor: 'pointer', textAlign: 'left',
+            display: 'flex', alignItems: 'center', gap: 14,
+          }}
+        >
           <div style={{ fontSize: 28 }}>📍</div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontFamily: fonts.body, fontSize: 11, color: 'rgba(255,255,255,0.7)', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Where</div>
             <div style={{ fontFamily: fonts.body, fontSize: 15, fontWeight: 600, color: C.white, lineHeight: 1.3 }}>{appointment.location}</div>
           </div>
-        </div>
+          <div style={{ fontFamily: fonts.body, fontSize: 12, fontWeight: 700, color: C.white, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 4, opacity: 0.9 }}>🗺️ Maps ↗</div>
+        </button>
       )}
 
       {/* Reason */}
@@ -656,16 +795,18 @@ function AppointmentReminderModal({ appointment, onSnooze, onDismiss, onDirectio
 
       {/* Actions */}
       <div style={{ width: '100%', maxWidth: 320, display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <button
-          onClick={onDirections}
-          style={{
-            padding: '15px 0', borderRadius: 16, border: 'none',
-            background: C.white, color: accent,
-            fontFamily: fonts.body, fontSize: 16, fontWeight: 800,
-            cursor: 'pointer',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-          }}
-        ><span>🧭</span> Get directions</button>
+        {appointment.location && (
+          <button
+            onClick={() => { openDirections(appointment.location); if (onDirections) onDirections(); }}
+            style={{
+              padding: '15px 0', borderRadius: 16, border: 'none',
+              background: C.white, color: accent,
+              fontFamily: fonts.body, fontSize: 16, fontWeight: 800,
+              cursor: 'pointer',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+            }}
+          ><span>🧭</span> Get directions</button>
+        )}
         <div style={{ display: 'flex', gap: 10 }}>
           <button
             onClick={onSnooze}

@@ -5,6 +5,7 @@ import { emitToPatient, emitToPharmacy } from "../lib/realtime.js";
 import { notify, sendSms } from "../lib/notify.js";
 import { adherencePct, dailyAdherenceSeries, ymd } from "../lib/schedule.js";
 import { computeDemand7d, suggestedOrderQty } from "../lib/demand.js";
+import { computeAvgMonthlySpend, computeOfferInsights } from "../lib/offerStats.js";
 
 const CODE_RE = /^[A-Z0-9]{4}-[A-Z0-9]{5}$/;
 
@@ -514,9 +515,30 @@ export default async function portalRoutes(app: FastifyInstance) {
   });
 
   // ── Offers ──
-  app.get("/offers", async (req) =>
-    prisma.offer.findMany({ where: { pharmacyId: req.user.pharmacyId! }, orderBy: { createdAt: "desc" } }),
-  );
+  app.get("/offers", async (req) => {
+    const pharmacyId = req.user.pharmacyId!;
+    const [rows, insights] = await Promise.all([
+      prisma.offer.findMany({ where: { pharmacyId }, orderBy: { createdAt: "desc" } }),
+      computeOfferInsights(pharmacyId),
+    ]);
+    // Real order count per past offer, matched from actual counter-sale data —
+    // the active offer doesn't have a final count yet since it's still running.
+    return rows.map((o) => ({ ...o, orders: o.active ? null : insights.ordersByOfferId.get(o.id) ?? 0 }));
+  });
+  // Real, this-pharmacy-specific numbers for the offer-creation reach estimate,
+  // in place of the old flat ₹450/mo + 18%-per-10%-discount guesses.
+  app.get("/offers/stats", async (req) => {
+    const pharmacyId = req.user.pharmacyId!;
+    const [avgMonthlySpend, insights] = await Promise.all([
+      computeAvgMonthlySpend(pharmacyId),
+      computeOfferInsights(pharmacyId),
+    ]);
+    return {
+      avgMonthlySpend, // paise, null if no purchase history yet
+      liftPerDiscountPoint: insights.liftPerDiscountPoint, // null if no past-offer history yet
+      baselineDailyOrders: insights.baselineDailyOrders,
+    };
+  });
   app.post("/offers", async (req, reply) => {
     const body = z
       .object({ label: z.string(), discount: z.number().int(), reach: z.number().int().default(0), expiry: z.string().optional() })

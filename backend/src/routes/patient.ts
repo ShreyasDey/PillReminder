@@ -5,6 +5,7 @@ import { emitToPatient, emitToPharmacy } from "../lib/realtime.js";
 import { notify } from "../lib/notify.js";
 import { vapidPublicKey, sendPushToUser } from "../lib/webpush.js";
 import { addMedicationForPatient, type MedPayload } from "../services/medications.js";
+import { estimateRefillDueAt } from "../lib/refill.js";
 import { adherencePct, dailyAdherenceSeries, timeToMinutes, ymd } from "../lib/schedule.js";
 import {
   PERMISSIONS,
@@ -66,11 +67,14 @@ export default async function patientRoutes(app: FastifyInstance) {
   app.addHook("preHandler", app.requirePatient);
 
   // ── Profile ──
-  app.get("/me", async (req) => {
+  app.get("/me", async (req, reply) => {
     const user = await prisma.user.findUnique({
       where: { id: req.user.sub },
       include: { profile: true },
     });
+    // The token is valid but the account no longer exists (e.g. it was deleted) —
+    // treat it as unauthenticated so the client drops the dead session.
+    if (!user) return reply.code(401).send({ error: "Account not found" });
     return user;
   });
 
@@ -83,6 +87,11 @@ export default async function patientRoutes(app: FastifyInstance) {
         conditions: z.array(z.string()).optional(),
         language: z.string().optional(),
         linkedPharmacyCode: z.string().optional(),
+        // Per-category reminder switches (independent).
+        remindDoses: z.boolean().optional(),
+        remindAppointments: z.boolean().optional(),
+        remindRefills: z.boolean().optional(),
+        remindOrderReady: z.boolean().optional(),
       })
       .parse(req.body);
 
@@ -112,10 +121,35 @@ export default async function patientRoutes(app: FastifyInstance) {
         gender: body.gender,
         conditions: body.conditions,
         language: body.language,
+        ...(body.remindDoses !== undefined ? { remindDoses: body.remindDoses } : {}),
+        ...(body.remindAppointments !== undefined ? { remindAppointments: body.remindAppointments } : {}),
+        ...(body.remindRefills !== undefined ? { remindRefills: body.remindRefills } : {}),
+        ...(body.remindOrderReady !== undefined ? { remindOrderReady: body.remindOrderReady } : {}),
         ...(linkedPharmacyCode ? { linkedPharmacyCode } : {}),
         ...codesUpdate,
       },
     });
+  });
+
+  // Permanently delete the signed-in account and all its data. Required by the
+  // Google Play "account deletion" policy and India's DPDP right to erasure.
+  // Irreversible. The User row cascades to profile, medications (+ dose logs),
+  // symptoms, appointments, refill orders, notifications, push subscriptions,
+  // refresh tokens (revoking every session), and family links this user owns.
+  // Caregiver links where this user is the *member* of someone else's account are
+  // removed explicitly (they'd otherwise be left with a dangling member), and any
+  // pending OTPs for the phone are cleared. Pharmacy sale records (Dispense) are
+  // kept but unlinked so the pharmacy's own books stay intact.
+  app.delete("/me", async (req) => {
+    const userId = req.user.sub;
+    const user = await prisma.user.findUnique({ where: { id: userId }, select: { phone: true } });
+    if (!user) return { ok: true }; // already deleted
+    await prisma.$transaction([
+      prisma.familyLink.deleteMany({ where: { memberId: userId } }),
+      prisma.otpRequest.deleteMany({ where: { phone: user.phone } }),
+      prisma.user.delete({ where: { id: userId } }),
+    ]);
+    return { ok: true };
   });
 
   // ── Linked pharmacies (a patient can link several) ──
@@ -907,33 +941,58 @@ export default async function patientRoutes(app: FastifyInstance) {
       },
     });
 
-    // Ordering a refill resets the supply clock for those medicines: push the
-    // refill-due date out a month and clear the reminder so it can fire next cycle.
-    const REFILL_CYCLE_DAYS = 30;
-    const nextDue = new Date(Date.now() + REFILL_CYCLE_DAYS * 86_400_000);
+    // Ordering a refill resets the supply clock for those medicines: the ordered
+    // quantity now on hand is spread over the medicine's real consumption rate to
+    // estimate a fresh run-out date, and the reminder is cleared so it can fire
+    // again next cycle. Grouped by groupId so doses/day is counted once per drug.
+    const now = new Date();
     for (const it of body.items) {
-      await prisma.medication.updateMany({
-        where: { patientId: req.user.sub, active: true, drug: { startsWith: String(it.med).split(/\s+\d/)[0].trim() } },
-        data: { refillDueAt: nextDue, refillRemindedAt: null },
+      const prefix = String(it.med).split(/\s+\d/)[0].trim();
+      const meds = await prisma.medication.findMany({
+        where: { patientId: req.user.sub, active: true, drug: { startsWith: prefix } },
       });
+      const byGroup = new Map<string, typeof meds>();
+      for (const m of meds) {
+        const list = byGroup.get(m.groupId) ?? [];
+        list.push(m);
+        byGroup.set(m.groupId, list);
+      }
+      for (const [groupId, rows] of byGroup) {
+        const sample = rows[0];
+        const nextDue = estimateRefillDueAt(it.qty, {
+          dose: sample.dose,
+          dosesPerDay: rows.length, // one row per dose-time in the group
+          schedule: sample.schedule,
+          weeklyDays: sample.weeklyDays,
+          cyclicOn: sample.cyclicOn,
+          cyclicOff: sample.cyclicOff,
+        }, now);
+        await prisma.medication.updateMany({
+          where: { patientId: req.user.sub, groupId },
+          data: { refillDueAt: nextDue, refillRemindedAt: null, quantity: it.qty },
+        });
+      }
     }
 
     if (pharmacy) {
       emitToPharmacy(pharmacy.id, "refill.created", order);
       // Desktop notification for the pharmacy staff — a new order needs action.
-      const patient = await prisma.user.findUnique({ where: { id: req.user.sub }, select: { name: true } });
-      const itemCount = body.items.reduce((s, it) => s + it.qty, 0);
-      const pharmacists = await prisma.user.findMany({
-        where: { pharmacyId: pharmacy.id, role: "pharmacist" },
-        select: { id: true },
-      });
-      for (const p of pharmacists) {
-        await notify({
-          userId: p.id,
-          kind: "new-refill-order",
-          title: `🛒 New refill order — ${patient?.name ?? "a patient"}`,
-          body: `${body.items.length} medicine${body.items.length === 1 ? "" : "s"} · ${itemCount} units${amount ? ` · ₹${Math.round(amount / 100)}` : ""} · ${order.displayId}`,
+      // Gated by the pharmacy's "incoming orders" switch (portal Settings).
+      if (pharmacy.orderRemindersOn !== false) {
+        const patient = await prisma.user.findUnique({ where: { id: req.user.sub }, select: { name: true } });
+        const itemCount = body.items.reduce((s, it) => s + it.qty, 0);
+        const pharmacists = await prisma.user.findMany({
+          where: { pharmacyId: pharmacy.id, role: "pharmacist" },
+          select: { id: true },
         });
+        for (const p of pharmacists) {
+          await notify({
+            userId: p.id,
+            kind: "new-refill-order",
+            title: `🛒 New refill order — ${patient?.name ?? "a patient"}`,
+            body: `${body.items.length} medicine${body.items.length === 1 ? "" : "s"} · ${itemCount} units${amount ? ` · ₹${Math.round(amount / 100)}` : ""} · ${order.displayId}`,
+          });
+        }
       }
     }
     return reply.code(201).send(order);

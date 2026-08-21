@@ -137,6 +137,7 @@
     inventory: async function () { return (await req('/portal/inventory')).map(mapInventory); },
     dashboard: function () { return req('/portal/dashboard'); },
     offers: function () { return req('/portal/offers'); },
+    offerStats: function () { return req('/portal/offers/stats'); },
     createOffer: function (body) { return req('/portal/offers', { method: 'POST', body: JSON.stringify(body) }); },
     updateOffer: function (id, body) { return req('/portal/offers/' + id, { method: 'PATCH', body: JSON.stringify(body) }); },
 

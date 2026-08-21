@@ -1258,13 +1258,109 @@ function DoctorReportScreen({ onClose, userName, userSymptoms, onLogSymptoms, us
   );
 }
 
+// ── Reminder settings: turn each reminder category on/off (independent) ──
+function ReminderSettingsScreen({ onClose }) {
+  const apiOn = window.SaathiPillAPI && SaathiPillAPI.enabled && SaathiPillAPI.hasSession();
+  // Default all-on; replaced by the saved values from the profile on load.
+  const [prefs, setPrefs] = React.useState({ remindDoses: true, remindAppointments: true, remindRefills: true, remindOrderReady: true });
+  const [loaded, setLoaded] = React.useState(!apiOn);
+  const [savedFlash, setSavedFlash] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!apiOn) return;
+    SaathiPillAPI.me().then(u => {
+      const p = (u && u.profile) || {};
+      setPrefs({
+        remindDoses: p.remindDoses !== false,
+        remindAppointments: p.remindAppointments !== false,
+        remindRefills: p.remindRefills !== false,
+        remindOrderReady: p.remindOrderReady !== false,
+      });
+      setLoaded(true);
+    }).catch(() => setLoaded(true));
+  }, []);
+
+  const toggle = (key) => {
+    const next = { ...prefs, [key]: !prefs[key] };
+    setPrefs(next);
+    if (apiOn) {
+      SaathiPillAPI.updateProfile({ [key]: next[key] })
+        .then(() => { setSavedFlash(true); setTimeout(() => setSavedFlash(false), 1500); })
+        .catch(() => {});
+    }
+  };
+
+  const options = [
+    { key: 'remindDoses',        icon: '💊', title: 'Medicine reminders',    desc: 'Alerts when it\'s time to take a dose' },
+    { key: 'remindAppointments', icon: '📅', title: 'Appointment reminders', desc: 'A heads-up before your doctor visits' },
+    { key: 'remindRefills',      icon: '🔁', title: 'Refill reminders',      desc: 'When a medicine is about to run out' },
+    { key: 'remindOrderReady',   icon: '🛍️', title: 'Order updates',         desc: 'When your refill order is ready for pickup' },
+  ];
+
+  return (
+    <div style={{ flex: 1, background: C.cream, display: 'flex', flexDirection: 'column' }}>
+      {/* Header */}
+      <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', gap: 12 }}>
+        <button onClick={onClose} style={{ width: 40, height: 40, borderRadius: 12, background: C.warmGrayLight, border: 'none', fontSize: 18, cursor: 'pointer' }}>←</button>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontFamily: fonts.heading, fontSize: 20, fontWeight: 700, color: C.text }}>Reminder settings</div>
+          <div style={{ fontFamily: fonts.body, fontSize: 12, color: C.textMuted }}>Choose which reminders you get</div>
+        </div>
+        {savedFlash && <span style={{ fontFamily: fonts.body, fontSize: 12, fontWeight: 700, color: C.sage }}>Saved ✓</span>}
+      </div>
+
+      <div style={{ flex: 1, overflow: 'auto', padding: '4px 20px 24px' }}>
+        <Card style={{ padding: 0, overflow: 'hidden' }}>
+          {options.map((o, i) => (
+            <div key={o.key} style={{
+              display: 'flex', alignItems: 'center', gap: 14, padding: '16px 18px',
+              borderBottom: i < options.length - 1 ? `1px solid ${C.border}` : 'none',
+              opacity: loaded ? 1 : 0.5,
+            }}>
+              <div style={{ width: 40, height: 40, borderRadius: 12, background: C.warmGrayLight, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, flexShrink: 0 }}>{o.icon}</div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontFamily: fonts.body, fontSize: 15, fontWeight: 600, color: C.text }}>{o.title}</div>
+                <div style={{ fontFamily: fonts.body, fontSize: 12, color: C.textMuted }}>{o.desc}</div>
+              </div>
+              <button onClick={() => loaded && toggle(o.key)} aria-label={o.title} style={{
+                width: 52, height: 28, borderRadius: 14, border: 'none', cursor: loaded ? 'pointer' : 'default',
+                background: prefs[o.key] ? C.coral : C.warmGrayLight,
+                display: 'flex', alignItems: 'center', padding: '0 4px',
+                transition: 'background 0.2s', justifyContent: prefs[o.key] ? 'flex-end' : 'flex-start',
+              }}>
+                <div style={{ width: 20, height: 20, borderRadius: '50%', background: C.white }} />
+              </button>
+            </div>
+          ))}
+        </Card>
+        <div style={{ marginTop: 16, padding: '12px 14px', borderRadius: 12, background: C.warmGrayLight, fontFamily: fonts.body, fontSize: 12, color: C.textMuted, lineHeight: 1.5 }}>
+          Turning a category off stops those notifications everywhere — this device and any others you're signed in on. You can turn it back on any time.
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ── SCREEN 16: PROFILE / SETTINGS ──
-function ProfileScreen({ onNavigate, userName, onLogout }) {
+function ProfileScreen({ onNavigate, userName, onLogout, onDeleteAccount }) {
+  const [showDelete, setShowDelete] = React.useState(false);
+  const [ackDelete, setAckDelete] = React.useState(false);
+  const [deleting, setDeleting] = React.useState(false);
+  const [deleteError, setDeleteError] = React.useState('');
+  const confirmDelete = async () => {
+    setDeleting(true); setDeleteError('');
+    try {
+      await onDeleteAccount(); // deletes server-side + returns to the login screen
+    } catch (e) {
+      setDeleting(false);
+      setDeleteError('Could not delete your account. Check your connection and try again.');
+    }
+  };
   const settingsGroups = [
     {
       title: 'Reminders',
       items: [
-        { icon: '🔔', label: 'Reminder settings', desc: 'Tone, snooze, escalation', arrow: true },
+        { icon: '🔔', label: 'Reminder settings', desc: 'Medicine, appointment, refill & order alerts', arrow: true, action: () => onNavigate('reminderSettings') },
       ]
     },
     {
@@ -1346,6 +1442,17 @@ function ProfileScreen({ onNavigate, userName, onLogout }) {
           </div>
         ))}
 
+        {/* Medical disclaimer */}
+        <Card style={{ background: C.amberLight, border: `1px solid ${C.amber}44`, display: 'flex', gap: 12, alignItems: 'flex-start', padding: '15px 16px' }}>
+          <span style={{ fontSize: 20, lineHeight: 1.2 }}>⚕️</span>
+          <div>
+            <div style={{ fontFamily: fonts.body, fontSize: 13.5, fontWeight: 700, color: C.text, marginBottom: 3 }}>A note on medical advice</div>
+            <div style={{ fontFamily: fonts.body, fontSize: 12.5, color: C.textMuted, lineHeight: 1.5 }}>
+              Arogya supports, but does not replace, professional medical advice. Always consult your doctor or pharmacist before starting, stopping, or changing any medication.
+            </div>
+          </div>
+        </Card>
+
         {/* Trust footer */}
         <Card style={{ background: C.sageLight, border: `1px solid ${C.sage}33`, textAlign: 'center', padding: '20px 16px' }}>
           <div style={{ fontSize: 28, marginBottom: 8 }}>🔒</div>
@@ -1365,8 +1472,45 @@ function ProfileScreen({ onNavigate, userName, onLogout }) {
           <span style={{ fontSize: 17 }}>↩</span> Log out
         </button>
 
-        <div style={{ textAlign: 'center', fontFamily: fonts.body, fontSize: 12, color: C.textMuted }}>Arogya v1.0 · About · Privacy · Help</div>
+        {/* Delete account (low emphasis, but discoverable — required by Play policy) */}
+        <button onClick={() => { setShowDelete(true); setAckDelete(false); setDeleteError(''); }} style={{
+          width: '100%', padding: '4px 0 2px', border: 'none', background: 'transparent',
+          color: C.textMuted, fontFamily: fonts.body, fontSize: 13, fontWeight: 600, cursor: 'pointer',
+          textDecoration: 'underline', textUnderlineOffset: 3,
+        }}>Delete my account</button>
+
+        <div style={{ textAlign: 'center', fontFamily: fonts.body, fontSize: 12, color: C.textMuted }}>
+          Arogya v1.0 · About · <a href="/privacy.html" target="_blank" rel="noopener" style={{ color: C.textMuted, textDecoration: 'underline' }}>Privacy</a> · Help
+        </div>
       </div>
+
+      {/* Delete-account confirmation */}
+      {showDelete && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(20,16,8,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, zIndex: 60 }}>
+          <div style={{ background: C.white, borderRadius: 20, padding: '22px 20px', width: '100%', maxWidth: 340, boxShadow: '0 20px 50px rgba(0,0,0,0.3)' }}>
+            <div style={{ fontSize: 34, textAlign: 'center', marginBottom: 8 }}>⚠️</div>
+            <div style={{ fontFamily: fonts.heading, fontSize: 19, fontWeight: 800, color: C.text, textAlign: 'center', marginBottom: 8 }}>Delete your account?</div>
+            <div style={{ fontFamily: fonts.body, fontSize: 13.5, color: C.textMuted, lineHeight: 1.55, textAlign: 'center', marginBottom: 16 }}>
+              This permanently erases your account and <b style={{ color: C.text }}>all your data</b> — medicines, reminders, history, appointments and pharmacy links. This <b style={{ color: C.text }}>cannot be undone</b>.
+            </div>
+            <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '10px 12px', borderRadius: 12, background: C.warmGrayLight, marginBottom: 14, cursor: 'pointer' }}>
+              <input type="checkbox" checked={ackDelete} onChange={e => setAckDelete(e.target.checked)} style={{ marginTop: 2, width: 18, height: 18, accentColor: C.red }} />
+              <span style={{ fontFamily: fonts.body, fontSize: 12.5, color: C.text, lineHeight: 1.4 }}>I understand this permanently deletes my data and can't be undone.</span>
+            </label>
+            {deleteError && <div style={{ fontFamily: fonts.body, fontSize: 12.5, color: C.red, marginBottom: 12, textAlign: 'center' }}>{deleteError}</div>}
+            <button disabled={!ackDelete || deleting} onClick={confirmDelete} style={{
+              width: '100%', padding: '14px 0', borderRadius: 14, border: 'none',
+              background: (ackDelete && !deleting) ? C.red : C.warmGrayLight,
+              color: (ackDelete && !deleting) ? C.white : C.textMuted,
+              fontFamily: fonts.body, fontSize: 15, fontWeight: 700, cursor: (ackDelete && !deleting) ? 'pointer' : 'not-allowed', marginBottom: 8,
+            }}>{deleting ? 'Deleting…' : 'Delete forever'}</button>
+            <button disabled={deleting} onClick={() => setShowDelete(false)} style={{
+              width: '100%', padding: '12px 0', borderRadius: 14, border: `1.5px solid ${C.border}`, background: C.white,
+              color: C.text, fontFamily: fonts.body, fontSize: 14, fontWeight: 700, cursor: 'pointer',
+            }}>Cancel</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -1989,5 +2133,5 @@ function PharmacyBannerScreen({ onClose }) {
 
 Object.assign(window, {
   RefillsScreen, DrugInteractionCard, DoctorReportScreen, InteractionsScreen,
-  ProfileScreen, OfflineScreen, PharmacyBannerScreen
+  ProfileScreen, ReminderSettingsScreen, OfflineScreen, PharmacyBannerScreen
 });

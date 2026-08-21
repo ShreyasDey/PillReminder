@@ -16,6 +16,25 @@ const REPEAT_MS = 30 * 60_000; // re-remind every 30 min while a dose stays pend
 // the window it stays pending and is finalized as "missed" the next day.
 const REMINDER_WINDOW_MIN = 120;
 const REFILL_LEAD_DAYS = 7; // remind this many days before the supply runs out
+// How long past an appointment's start we'll still fire its reminder — lets an
+// "at the time" reminder land on the next minute tick and covers brief downtime.
+const APPT_REMINDER_GRACE_MS = 120 * 60_000;
+
+// Per-patient reminder switches (Profile → Reminder settings). Loaded once per
+// tick per reminder type. Missing profile → all reminders on (safe default).
+type RemindPrefs = { remindDoses: boolean; remindAppointments: boolean; remindRefills: boolean };
+async function loadRemindPrefs(patientIds: string[]): Promise<Map<string, RemindPrefs>> {
+  const map = new Map<string, RemindPrefs>();
+  if (!patientIds.length) return map;
+  const profiles = await prisma.patientProfile.findMany({
+    where: { userId: { in: [...new Set(patientIds)] } },
+    select: { userId: true, remindDoses: true, remindAppointments: true, remindRefills: true },
+  });
+  for (const p of profiles) {
+    map.set(p.userId, { remindDoses: p.remindDoses, remindAppointments: p.remindAppointments, remindRefills: p.remindRefills });
+  }
+  return map;
+}
 
 /** Parse a reminder lead like "1d" / "2h" / "30m" into milliseconds (default 1 day). */
 function parseLeadMs(lead: string | null): number {
@@ -68,7 +87,10 @@ async function fireReminders() {
     include: { medication: true },
   });
 
+  const prefs = await loadRemindPrefs(due.map((d) => d.medication.patientId));
+
   for (const d of due) {
+    if (prefs.get(d.medication.patientId)?.remindDoses === false) continue; // medicine reminders off
     if (!d.medication.remindersOn) continue; // reminders muted for this medicine
     // A medicine can have several reminder head-starts (e.g. 30 min early, 10 min
     // early AND at the scheduled time). Fire when we cross each trigger point;
@@ -132,20 +154,29 @@ async function finalizeOldDoses() {
 
 /**
  * Fire a one-time reminder for each upcoming doctor appointment, at (appointment
- * time − reminderLead). `remindedAt` guards against re-sending.
+ * time − reminderLead). A lead of "0m" means remind at the appointment time
+ * itself. `remindedAt` guards against re-sending.
  */
 async function fireAppointmentReminders() {
   const now = new Date();
   const appts = await prisma.appointment.findMany({ where: { remindedAt: null } });
+  const prefs = await loadRemindPrefs(appts.map((a) => a.patientId));
   for (const a of appts) {
+    if (prefs.get(a.patientId)?.remindAppointments === false) continue; // appointment reminders off
+    if (!a.reminderLead || a.reminderLead === "none") continue; // reminder turned off for this appointment
     const when = appointmentDateTime(a.date, a.time);
-    if (when.getTime() <= now.getTime()) continue; // already passed
-    if (now.getTime() < when.getTime() - parseLeadMs(a.reminderLead)) continue; // too early
+    const triggerAt = when.getTime() - parseLeadMs(a.reminderLead);
+    if (now.getTime() < triggerAt) continue; // too early — lead window not reached
+    // Fire from the trigger point up to a short grace past the appointment. The
+    // grace lets an "at the time" (lead 0) reminder land on the next tick and
+    // covers brief worker downtime, without pinging for long-gone appointments.
+    if (now.getTime() > when.getTime() + APPT_REMINDER_GRACE_MS) continue;
+    const atTime = parseLeadMs(a.reminderLead) === 0;
     const whenLabel = when.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
     await notify({
       userId: a.patientId,
       kind: "appointment-reminder",
-      title: `📅 Appointment: ${a.doctor}`,
+      title: atTime ? `📅 Appointment now: ${a.doctor}` : `📅 Appointment: ${a.doctor}`,
       body: `${a.specialty ? a.specialty + " · " : ""}${whenLabel} at ${a.time}${a.location ? " · " + a.location : ""}`,
     });
     emitToPatient(a.patientId, "appointment.reminder", { id: a.id, doctor: a.doctor, specialty: a.specialty, date: a.date, time: a.time, location: a.location, reason: a.reason });
@@ -165,8 +196,10 @@ async function fireRefillReminders() {
     where: { active: true, refillRemindedAt: null, refillDueAt: { not: null, lte: soon } },
     orderBy: { refillDueAt: "asc" },
   });
+  const prefs = await loadRemindPrefs(meds.map((m) => m.patientId));
   const seenGroup = new Set<string>();
   for (const m of meds) {
+    if (prefs.get(m.patientId)?.remindRefills === false) continue; // refill reminders off
     const key = m.patientId + "|" + m.groupId;
     // Only one reminder per medicine (a drug can have several dose-time rows).
     if (!seenGroup.has(key)) {

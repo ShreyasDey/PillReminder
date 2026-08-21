@@ -8,6 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Arogya" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" type="image/svg+xml" href="icon.svg" />
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
 <title>Arogya v2 — Pill Reminder App</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -195,6 +199,9 @@ function App() {
   };
   const [isNewUser, setIsNewUser] = useState(false);
   const [userMeds, setUserMeds] = useState(null);
+  // Medicine-reminders master switch (Profile → Reminder settings). Gates the
+  // in-app catch-up so it stays consistent with the server's push gating.
+  const [remindDosesPref, setRemindDosesPref] = useState(true);
   const [familyMeds, setFamilyMeds] = useState({}); // keyed by member name
   const [userSymptoms, setUserSymptoms] = useState([]);
   const [userAppointments, setUserAppointments] = useState([]);
@@ -358,6 +365,7 @@ function App() {
     meal: med.meal, schedule: med.schedule || 'daily', weeklyDays: med.weeklyDays || [],
     cyclicOn: med.cyclicOn || null, cyclicOff: med.cyclicOff || null,
     courseType: med.courseType || 'ongoing', courseDays: med.courseDays || null,
+    quantity: med.quantity || null,
     instructions: med.instructions || null, doctor: med.doctor || null, source: med.source || null,
   });
 
@@ -434,6 +442,8 @@ function App() {
       // Non-blocking: a hiccup here never stops meds from loading.
       api.symptoms().then(function (list) { setUserSymptoms(list || []); }).catch(function () {});
       api.appointments().then(function (list) { setUserAppointments(list || []); }).catch(function () {});
+      // Reminder preferences (gates the in-app catch-up).
+      api.me().then(function (u) { if (u && u.profile) setRemindDosesPref(u.profile.remindDoses !== false); }).catch(function () {});
       // Pull any pharmacy prescriptions waiting for this patient + go live so new
       // ones arrive instantly while the app is open.
       api.pharmacyPushes().then(function (list) {
@@ -564,6 +574,7 @@ function App() {
     if (bootReminderRef.current) return;
     if (screen !== 'home' || overlayScreen) return; // wait until we've landed, don't stack overlays
     if (!userMeds || userMeds.length === 0) return;
+    if (!remindDosesPref) return; // medicine reminders switched off in settings
     bootReminderRef.current = true; // one shot per app open
     const now = new Date();
     const nowMin = now.getHours() * 60 + now.getMinutes();
@@ -578,7 +589,7 @@ function App() {
       setOverlayData(overdue);
       setOverlayScreen('reminder');
     }
-  }, [userMeds, screen, overlayScreen]);
+  }, [userMeds, screen, overlayScreen, remindDosesPref]);
 
   // If someone was invited as a caregiver, surface it right after they sign in so
   // the invite link "just works" — no hunting for the Family tab.
@@ -624,6 +635,18 @@ function App() {
     try { if (window.PharmacyBridge && PharmacyBridge.disconnectRealtime) PharmacyBridge.disconnectRealtime(); } catch (e) {}
     if (api && api.enabled) await api.logout();
     // Clear in-memory state and return to the login screen.
+    setUserMeds(null); setAdherenceDaily([]); setIsNewUser(false);
+    setUserSymptoms([]); setUserAppointments([]); setPharmacyPushes([]);
+    setTab('home'); setOverlayScreen(null); setScreen('auth');
+  };
+  // Permanently delete the account. Unsubscribe this device's push and drop the
+  // socket first (both need the token), then delete server-side, then reset to the
+  // login screen. Rethrows on failure so the confirm dialog can surface an error.
+  const handleDeleteAccount = async () => {
+    const api = window.SaathiPillAPI;
+    try { if (window.SaathiPillPush && SaathiPillPush.disable) await SaathiPillPush.disable(); } catch (e) {}
+    try { if (window.PharmacyBridge && PharmacyBridge.disconnectRealtime) PharmacyBridge.disconnectRealtime(); } catch (e) {}
+    if (api && api.enabled) await api.deleteAccount(); // deletes all data + clears the session
     setUserMeds(null); setAdherenceDaily([]); setIsNewUser(false);
     setUserSymptoms([]); setUserAppointments([]); setPharmacyPushes([]);
     setTab('home'); setOverlayScreen(null); setScreen('auth');
@@ -790,6 +813,7 @@ function App() {
     report: <DoctorReportScreen onClose={closeOverlay} userName={displayName} userSymptoms={userSymptoms} userMeds={userMeds} adherenceDaily={adherenceDaily} onLogSymptoms={() => { closeOverlay(); navigate('logSymptoms'); }} />,
     offline: <OfflineScreen onClose={closeOverlay} />,
     pharmacy: <PharmacyBannerScreen onClose={closeOverlay} />,
+    reminderSettings: <ReminderSettingsScreen onClose={closeOverlay} />,
     // DRUG INTERACTIONS — hidden, re-enable when ready:
     // interactions: <InteractionsScreen onClose={closeOverlay} />,
     caregiver: <CaregiverScreen
@@ -852,6 +876,7 @@ function App() {
       handleLogin={handleLogin}
       handleSignUp={handleSignUp}
       handleLogout={handleLogout}
+      handleDeleteAccount={handleDeleteAccount}
       loadRealData={loadRealData}
       joinData={joinData}
       linkJoinPharmacy={linkJoinPharmacy}
@@ -963,7 +988,7 @@ function App() {
 }
 
 // ── Inner app content (separated so it works with and without frame) ──
-function AppInner({ screen, setScreen, tab, setTab, overlayScreen, overlayScreens, closeOverlay, navigate, handleOnboardingDone, handleProfileDone, handleLogin, handleSignUp, handleLogout, loadRealData, isNewUser, userMeds, userAppointments, handleAddMed, handleToggleMed, handleStopMed, showBottomNav, toast, isOffline, pendingSync, pendingPushes, onAcceptPush, onDismissPush, adherenceDaily, tweaks, inviteData, joinData, linkJoinPharmacy }) {
+function AppInner({ screen, setScreen, tab, setTab, overlayScreen, overlayScreens, closeOverlay, navigate, handleOnboardingDone, handleProfileDone, handleLogin, handleSignUp, handleLogout, handleDeleteAccount, loadRealData, isNewUser, userMeds, userAppointments, handleAddMed, handleToggleMed, handleStopMed, showBottomNav, toast, isOffline, pendingSync, pendingPushes, onAcceptPush, onDismissPush, adherenceDaily, tweaks, inviteData, joinData, linkJoinPharmacy }) {
 
   // Real account name over the demo tweak default (same rule as in App).
   const displayName = (window.SaathiPillAPI && SaathiPillAPI.enabled && SaathiPillAPI.hasSession() && SaathiPillAPI.userName()) || tweaks.userName;
@@ -1028,7 +1053,7 @@ function AppInner({ screen, setScreen, tab, setTab, overlayScreen, overlayScreen
         <RefillsScreen onNavigate={navigate} userMeds={userMeds} />
       )}
       {screen === 'profile' && (
-        <ProfileScreen onNavigate={navigate} userName={displayName} onLogout={handleLogout} />
+        <ProfileScreen onNavigate={navigate} userName={displayName} onLogout={handleLogout} onDeleteAccount={handleDeleteAccount} />
       )}
 
       {/* Bottom Nav */}
