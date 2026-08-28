@@ -1291,10 +1291,10 @@ function ReminderSettingsScreen({ onClose }) {
   };
 
   const options = [
-    { key: 'remindDoses',        icon: '💊', title: 'Medicine reminders',    desc: 'Alerts when it\'s time to take a dose' },
-    { key: 'remindAppointments', icon: '📅', title: 'Appointment reminders', desc: 'A heads-up before your doctor visits' },
-    { key: 'remindRefills',      icon: '🔁', title: 'Refill reminders',      desc: 'When a medicine is about to run out' },
-    { key: 'remindOrderReady',   icon: '🛍️', title: 'Order updates',         desc: 'When your refill order is ready for pickup' },
+    { key: 'remindDoses',        icon: '💊', title: tr('rem.medicine_title'), desc: tr('rem.medicine_desc') },
+    { key: 'remindAppointments', icon: '📅', title: tr('rem.appt_title'),     desc: tr('rem.appt_desc') },
+    { key: 'remindRefills',      icon: '🔁', title: tr('rem.refill_title'),   desc: tr('rem.refill_desc') },
+    { key: 'remindOrderReady',   icon: '🛍️', title: tr('rem.order_title'),    desc: tr('rem.order_desc') },
   ];
 
   return (
@@ -1303,8 +1303,8 @@ function ReminderSettingsScreen({ onClose }) {
       <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', gap: 12 }}>
         <button onClick={onClose} style={{ width: 40, height: 40, borderRadius: 12, background: C.warmGrayLight, border: 'none', fontSize: 18, cursor: 'pointer' }}>←</button>
         <div style={{ flex: 1 }}>
-          <div style={{ fontFamily: fonts.heading, fontSize: 20, fontWeight: 700, color: C.text }}>Reminder settings</div>
-          <div style={{ fontFamily: fonts.body, fontSize: 12, color: C.textMuted }}>Choose which reminders you get</div>
+          <div style={{ fontFamily: fonts.heading, fontSize: 20, fontWeight: 700, color: C.text }}>{tr('rem.title')}</div>
+          <div style={{ fontFamily: fonts.body, fontSize: 12, color: C.textMuted }}>{tr('rem.subtitle')}</div>
         </div>
         {savedFlash && <span style={{ fontFamily: fonts.body, fontSize: 12, fontWeight: 700, color: C.sage }}>Saved ✓</span>}
       </div>
@@ -1342,40 +1342,41 @@ function ReminderSettingsScreen({ onClose }) {
 }
 
 // ── SCREEN 16: PROFILE / SETTINGS ──
-function ProfileScreen({ onNavigate, userName, onLogout, onDeleteAccount }) {
+function ProfileScreen({ onNavigate, userName, onLogout, onDeleteAccount, onChangeLanguage, lang }) {
   const [showDelete, setShowDelete] = React.useState(false);
   const [ackDelete, setAckDelete] = React.useState(false);
   const [deleting, setDeleting] = React.useState(false);
   const [deleteError, setDeleteError] = React.useState('');
+  const [showLang, setShowLang] = React.useState(false);
   const confirmDelete = async () => {
     setDeleting(true); setDeleteError('');
     try {
       await onDeleteAccount(); // deletes server-side + returns to the login screen
     } catch (e) {
       setDeleting(false);
-      setDeleteError('Could not delete your account. Check your connection and try again.');
+      setDeleteError(tr('delete.error'));
     }
   };
   const settingsGroups = [
     {
-      title: 'Reminders',
+      title: tr('profile.group_reminders'),
       items: [
-        { icon: '🔔', label: 'Reminder settings', desc: 'Medicine, appointment, refill & order alerts', arrow: true, action: () => onNavigate('reminderSettings') },
+        { icon: '🔔', label: tr('profile.reminder_settings'), desc: tr('profile.reminder_settings_desc'), arrow: true, action: () => onNavigate('reminderSettings') },
       ]
     },
     {
-      title: 'Health & Safety',
+      title: tr('profile.group_health'),
       items: [
         // DRUG INTERACTIONS — hidden, re-enable when ready:
         // { icon: '⚠️', label: 'Drug interactions', desc: '2 of your meds need attention', arrow: true, action: () => onNavigate('interactions'), badge: 2 },
-        { icon: '📋', label: 'Doctor report', desc: 'Adherence summary for your appointment', arrow: true, action: () => onNavigate('report') },
+        { icon: '📋', label: tr('profile.doctor_report'), desc: tr('profile.doctor_report_desc'), arrow: true, action: () => onNavigate('report') },
       ]
     },
     {
-      title: 'Preferences',
+      title: tr('profile.group_prefs'),
       items: [
-        { icon: '🌐', label: 'Language', desc: 'English', arrow: true },
-        { icon: '🏪', label: 'Pharmacy partner', desc: 'Link a nearby pharmacy', arrow: true, action: () => onNavigate('pharmacy') },
+        { icon: '🌐', label: tr('profile.language'), desc: SaathiPillI18n.nativeName(lang || 'en'), arrow: true, action: () => setShowLang(true) },
+        { icon: '🏪', label: tr('profile.pharmacy_partner'), desc: tr('profile.pharmacy_partner_desc'), arrow: true, action: () => onNavigate('pharmacy') },
       ]
     },
   ];
@@ -1392,8 +1393,8 @@ function ProfileScreen({ onNavigate, userName, onLogout, onDeleteAccount }) {
             fontSize: 32, fontWeight: 700, color: C.white, flexShrink: 0,
           }}>👤</div>
           <div>
-            <div style={{ fontFamily: fonts.heading, fontSize: 24, fontWeight: 800, color: C.white }}>{userName || 'Your profile'}</div>
-            <div style={{ fontFamily: fonts.body, fontSize: 14, color: 'rgba(255,255,255,0.8)', marginBottom: 8 }}>Arogya member</div>
+            <div style={{ fontFamily: fonts.heading, fontSize: 24, fontWeight: 800, color: C.white }}>{userName || tr('profile.title')}</div>
+            <div style={{ fontFamily: fonts.body, fontSize: 14, color: 'rgba(255,255,255,0.8)', marginBottom: 8 }}>{tr('profile.member')}</div>
           </div>
         </div>
       </div>
@@ -1446,9 +1447,9 @@ function ProfileScreen({ onNavigate, userName, onLogout, onDeleteAccount }) {
         <Card style={{ background: C.amberLight, border: `1px solid ${C.amber}44`, display: 'flex', gap: 12, alignItems: 'flex-start', padding: '15px 16px' }}>
           <span style={{ fontSize: 20, lineHeight: 1.2 }}>⚕️</span>
           <div>
-            <div style={{ fontFamily: fonts.body, fontSize: 13.5, fontWeight: 700, color: C.text, marginBottom: 3 }}>A note on medical advice</div>
+            <div style={{ fontFamily: fonts.body, fontSize: 13.5, fontWeight: 700, color: C.text, marginBottom: 3 }}>{tr('profile.disclaimer_title')}</div>
             <div style={{ fontFamily: fonts.body, fontSize: 12.5, color: C.textMuted, lineHeight: 1.5 }}>
-              Arogya supports, but does not replace, professional medical advice. Always consult your doctor or pharmacist before starting, stopping, or changing any medication.
+              {tr('profile.disclaimer_body')}
             </div>
           </div>
         </Card>
@@ -1456,9 +1457,9 @@ function ProfileScreen({ onNavigate, userName, onLogout, onDeleteAccount }) {
         {/* Trust footer */}
         <Card style={{ background: C.sageLight, border: `1px solid ${C.sage}33`, textAlign: 'center', padding: '20px 16px' }}>
           <div style={{ fontSize: 28, marginBottom: 8 }}>🔒</div>
-          <div style={{ fontFamily: fonts.body, fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 6 }}>100% free. No ads. Works offline.</div>
+          <div style={{ fontFamily: fonts.body, fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 6 }}>{tr('profile.trust_title')}</div>
           <div style={{ fontFamily: fonts.body, fontSize: 13, color: C.textMuted, lineHeight: 1.5 }}>
-            Your health data is encrypted and never sold. Arogya works even without internet — your reminders always fire.
+            {tr('profile.trust_body')}
           </div>
         </Card>
 
@@ -1469,7 +1470,7 @@ function ProfileScreen({ onNavigate, userName, onLogout, onDeleteAccount }) {
           fontFamily: fonts.body, fontSize: 15, fontWeight: 700, cursor: 'pointer',
           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
         }}>
-          <span style={{ fontSize: 17 }}>↩</span> Log out
+          <span style={{ fontSize: 17 }}>↩</span> {tr('profile.logout')}
         </button>
 
         {/* Delete account (low emphasis, but discoverable — required by Play policy) */}
@@ -1477,7 +1478,7 @@ function ProfileScreen({ onNavigate, userName, onLogout, onDeleteAccount }) {
           width: '100%', padding: '4px 0 2px', border: 'none', background: 'transparent',
           color: C.textMuted, fontFamily: fonts.body, fontSize: 13, fontWeight: 600, cursor: 'pointer',
           textDecoration: 'underline', textUnderlineOffset: 3,
-        }}>Delete my account</button>
+        }}>{tr('profile.delete')}</button>
 
         <div style={{ textAlign: 'center', fontFamily: fonts.body, fontSize: 12, color: C.textMuted }}>
           Arogya v1.0 · About · <a href="/privacy.html" target="_blank" rel="noopener" style={{ color: C.textMuted, textDecoration: 'underline' }}>Privacy</a> · Help
@@ -1489,13 +1490,13 @@ function ProfileScreen({ onNavigate, userName, onLogout, onDeleteAccount }) {
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(20,16,8,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, zIndex: 60 }}>
           <div style={{ background: C.white, borderRadius: 20, padding: '22px 20px', width: '100%', maxWidth: 340, boxShadow: '0 20px 50px rgba(0,0,0,0.3)' }}>
             <div style={{ fontSize: 34, textAlign: 'center', marginBottom: 8 }}>⚠️</div>
-            <div style={{ fontFamily: fonts.heading, fontSize: 19, fontWeight: 800, color: C.text, textAlign: 'center', marginBottom: 8 }}>Delete your account?</div>
+            <div style={{ fontFamily: fonts.heading, fontSize: 19, fontWeight: 800, color: C.text, textAlign: 'center', marginBottom: 8 }}>{tr('delete.title')}</div>
             <div style={{ fontFamily: fonts.body, fontSize: 13.5, color: C.textMuted, lineHeight: 1.55, textAlign: 'center', marginBottom: 16 }}>
-              This permanently erases your account and <b style={{ color: C.text }}>all your data</b> — medicines, reminders, history, appointments and pharmacy links. This <b style={{ color: C.text }}>cannot be undone</b>.
+              {tr('delete.body')}
             </div>
             <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '10px 12px', borderRadius: 12, background: C.warmGrayLight, marginBottom: 14, cursor: 'pointer' }}>
               <input type="checkbox" checked={ackDelete} onChange={e => setAckDelete(e.target.checked)} style={{ marginTop: 2, width: 18, height: 18, accentColor: C.red }} />
-              <span style={{ fontFamily: fonts.body, fontSize: 12.5, color: C.text, lineHeight: 1.4 }}>I understand this permanently deletes my data and can't be undone.</span>
+              <span style={{ fontFamily: fonts.body, fontSize: 12.5, color: C.text, lineHeight: 1.4 }}>{tr('delete.ack')}</span>
             </label>
             {deleteError && <div style={{ fontFamily: fonts.body, fontSize: 12.5, color: C.red, marginBottom: 12, textAlign: 'center' }}>{deleteError}</div>}
             <button disabled={!ackDelete || deleting} onClick={confirmDelete} style={{
@@ -1503,11 +1504,38 @@ function ProfileScreen({ onNavigate, userName, onLogout, onDeleteAccount }) {
               background: (ackDelete && !deleting) ? C.red : C.warmGrayLight,
               color: (ackDelete && !deleting) ? C.white : C.textMuted,
               fontFamily: fonts.body, fontSize: 15, fontWeight: 700, cursor: (ackDelete && !deleting) ? 'pointer' : 'not-allowed', marginBottom: 8,
-            }}>{deleting ? 'Deleting…' : 'Delete forever'}</button>
+            }}>{deleting ? tr('delete.deleting') : tr('delete.confirm')}</button>
             <button disabled={deleting} onClick={() => setShowDelete(false)} style={{
               width: '100%', padding: '12px 0', borderRadius: 14, border: `1.5px solid ${C.border}`, background: C.white,
               color: C.text, fontFamily: fonts.body, fontSize: 14, fontWeight: 700, cursor: 'pointer',
-            }}>Cancel</button>
+            }}>{tr('common.cancel')}</button>
+          </div>
+        </div>
+      )}
+
+      {/* Language picker */}
+      {showLang && (
+        <div onClick={() => setShowLang(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(20,16,8,0.55)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', zIndex: 60 }}>
+          <div onClick={e => e.stopPropagation()} style={{ background: C.white, borderRadius: '22px 22px 0 0', padding: '18px 16px 26px', width: '100%', maxWidth: 480, boxShadow: '0 -12px 40px rgba(0,0,0,0.25)' }}>
+            <div style={{ width: 40, height: 4, borderRadius: 2, background: C.border, margin: '0 auto 14px' }} />
+            <div style={{ fontFamily: fonts.heading, fontSize: 18, fontWeight: 800, color: C.text, textAlign: 'center', marginBottom: 14 }}>{tr('profile.choose_language')}</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {SaathiPillI18n.languages.map(L => {
+                const active = (lang || 'en') === L.code;
+                return (
+                  <button key={L.code} onClick={() => { onChangeLanguage && onChangeLanguage(L.code); setShowLang(false); }} style={{
+                    display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderRadius: 14, cursor: 'pointer', textAlign: 'left',
+                    border: `2px solid ${active ? C.coral : C.border}`, background: active ? C.coralLight : C.white,
+                  }}>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontFamily: fonts.body, fontSize: 16, fontWeight: 700, color: active ? C.coral : C.text }}>{L.native}</div>
+                      <div style={{ fontFamily: fonts.body, fontSize: 12, color: C.textMuted }}>{L.label}</div>
+                    </div>
+                    {active && <span style={{ fontSize: 18, color: C.coral }}>✓</span>}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}
