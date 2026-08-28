@@ -8,6 +8,7 @@ import { emitToPatient } from "../lib/realtime.js";
 import { sendPushToUser } from "../lib/webpush.js";
 import { notify } from "../lib/notify.js";
 import { computeDemand7d } from "../lib/demand.js";
+import { t as tn, mealLabel, formatWhen, resolveLang } from "../lib/notif-i18n.js";
 
 const TICK_MS = 60_000; // every minute
 const REPEAT_MS = 30 * 60_000; // re-remind every 30 min while a dose stays pending
@@ -20,18 +21,22 @@ const REFILL_LEAD_DAYS = 7; // remind this many days before the supply runs out
 // "at the time" reminder land on the next minute tick and covers brief downtime.
 const APPT_REMINDER_GRACE_MS = 120 * 60_000;
 
-// Per-patient reminder switches (Profile → Reminder settings). Loaded once per
-// tick per reminder type. Missing profile → all reminders on (safe default).
-type RemindPrefs = { remindDoses: boolean; remindAppointments: boolean; remindRefills: boolean };
+// Per-patient reminder switches + language (Profile → Reminder settings / Language).
+// Loaded once per tick per reminder type. Missing profile → all reminders on,
+// English (safe defaults).
+type RemindPrefs = { remindDoses: boolean; remindAppointments: boolean; remindRefills: boolean; lang: string };
 async function loadRemindPrefs(patientIds: string[]): Promise<Map<string, RemindPrefs>> {
   const map = new Map<string, RemindPrefs>();
   if (!patientIds.length) return map;
   const profiles = await prisma.patientProfile.findMany({
     where: { userId: { in: [...new Set(patientIds)] } },
-    select: { userId: true, remindDoses: true, remindAppointments: true, remindRefills: true },
+    select: { userId: true, remindDoses: true, remindAppointments: true, remindRefills: true, language: true },
   });
   for (const p of profiles) {
-    map.set(p.userId, { remindDoses: p.remindDoses, remindAppointments: p.remindAppointments, remindRefills: p.remindRefills });
+    map.set(p.userId, {
+      remindDoses: p.remindDoses, remindAppointments: p.remindAppointments, remindRefills: p.remindRefills,
+      lang: resolveLang(p.language),
+    });
   }
   return map;
 }
@@ -114,9 +119,11 @@ async function fireReminders() {
     }
 
     const med = d.medication;
+    const lang = prefs.get(med.patientId)?.lang ?? "en";
+    const mealPart = med.meal ? " • " + mealLabel(lang, med.meal) : "";
     await sendPushToUser(med.patientId, {
-      title: `💊 Time for ${med.drug}`,
-      body: `${med.dose} • ${d.scheduledTime}${med.meal ? " • " + med.meal : ""}. Tap when you've taken it.`,
+      title: tn(lang, "dose.title", { drug: med.drug }),
+      body: tn(lang, "dose.body", { dose: med.dose, time: d.scheduledTime, meal: mealPart }),
       tag: `dose-${d.id}`,
       url: "/",
       requireInteraction: true,
@@ -124,8 +131,8 @@ async function fireReminders() {
       // Browsers cap notifications at 2 buttons — "Yes" plus a drop-up that
       // opens the in-app sheet (snooze / doctor stopped / side effects).
       actions: [
-        { action: "take", title: "✓ Yes, taken" },
-        { action: "options", title: "Can't take it ▾" },
+        { action: "take", title: tn(lang, "dose.take") },
+        { action: "options", title: tn(lang, "dose.options") },
       ],
     });
     emitToPatient(med.patientId, "dose.reminder", {
@@ -172,12 +179,18 @@ async function fireAppointmentReminders() {
     // covers brief worker downtime, without pinging for long-gone appointments.
     if (now.getTime() > when.getTime() + APPT_REMINDER_GRACE_MS) continue;
     const atTime = parseLeadMs(a.reminderLead) === 0;
-    const whenLabel = when.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+    const lang = prefs.get(a.patientId)?.lang ?? "en";
+    const whenLabel = formatWhen(lang, when);
     await notify({
       userId: a.patientId,
       kind: "appointment-reminder",
-      title: atTime ? `📅 Appointment now: ${a.doctor}` : `📅 Appointment: ${a.doctor}`,
-      body: `${a.specialty ? a.specialty + " · " : ""}${whenLabel} at ${a.time}${a.location ? " · " + a.location : ""}`,
+      title: tn(lang, atTime ? "appt.title_now" : "appt.title", { doctor: a.doctor }),
+      body: tn(lang, "appt.body", {
+        specialty: a.specialty ? a.specialty + " · " : "",
+        when: whenLabel,
+        time: a.time,
+        location: a.location ? " · " + a.location : "",
+      }),
     });
     emitToPatient(a.patientId, "appointment.reminder", { id: a.id, doctor: a.doctor, specialty: a.specialty, date: a.date, time: a.time, location: a.location, reason: a.reason });
     await prisma.appointment.update({ where: { id: a.id }, data: { remindedAt: now } });
@@ -205,13 +218,14 @@ async function fireRefillReminders() {
     if (!seenGroup.has(key)) {
       seenGroup.add(key);
       const daysLeft = Math.max(0, Math.ceil((m.refillDueAt!.getTime() - now.getTime()) / 86_400_000));
+      const lang = prefs.get(m.patientId)?.lang ?? "en";
       await notify({
         userId: m.patientId,
         kind: "refill-reminder",
-        title: `🔁 Time to refill ${m.drug}`,
+        title: tn(lang, "refill.title", { drug: m.drug }),
         body: daysLeft <= 0
-          ? `Your ${m.drug} has run out — reorder now so you don't miss a dose.`
-          : `About ${daysLeft} day${daysLeft === 1 ? "" : "s"} of ${m.drug} left — reorder now to stay covered.`,
+          ? tn(lang, "refill.body_out", { drug: m.drug })
+          : tn(lang, "refill.body_days", { days: daysLeft, dayWord: daysLeft === 1 ? "day" : "days", drug: m.drug }),
       });
       emitToPatient(m.patientId, "refill.reminder", { drug: m.drug, dose: m.dose, daysLeft });
     }

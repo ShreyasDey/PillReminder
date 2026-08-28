@@ -6,6 +6,7 @@ import { notify, sendSms } from "../lib/notify.js";
 import { adherencePct, dailyAdherenceSeries, ymd } from "../lib/schedule.js";
 import { computeDemand7d, suggestedOrderQty } from "../lib/demand.js";
 import { computeAvgMonthlySpend, computeOfferInsights } from "../lib/offerStats.js";
+import { t as tn, resolveLang } from "../lib/notif-i18n.js";
 
 const CODE_RE = /^[A-Z0-9]{4}-[A-Z0-9]{5}$/;
 
@@ -505,12 +506,29 @@ export default async function portalRoutes(app: FastifyInstance) {
     }
 
     emitToPatient(order.patientId, "refill.updated", updated);
-    await notify({
-      userId: order.patientId,
-      kind: "refill",
-      title: `Refill ${order.displayId} ${body.status}`,
-      body: body.declineReason,
-    });
+    // Tell the patient about actionable status changes (ready / confirmed /
+    // declined) in their language, unless they've turned "Order updates" off.
+    const statusKey: Record<string, string | null> = {
+      ready: "ready", confirmed: "confirmed", declined: "declined", pending: null, delivered: null,
+    };
+    const okey = statusKey[body.status];
+    if (okey) {
+      const profile = await prisma.patientProfile.findUnique({
+        where: { userId: order.patientId },
+        select: { remindOrderReady: true, language: true },
+      });
+      if (profile?.remindOrderReady !== false) {
+        const pharmacy = await prisma.pharmacy.findUnique({ where: { id: req.user.pharmacyId! }, select: { name: true } });
+        const lang = resolveLang(profile?.language);
+        const reason = body.status === "declined" && body.declineReason ? " — " + body.declineReason : "";
+        await notify({
+          userId: order.patientId,
+          kind: "order-status",
+          title: tn(lang, `order.${okey}_title`),
+          body: tn(lang, `order.${okey}_body`, { id: order.displayId, pharmacy: pharmacy?.name ?? "your pharmacy", reason }),
+        });
+      }
+    }
     return updated;
   });
 

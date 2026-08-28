@@ -16,11 +16,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,800;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<!-- Indian-script fonts so Hindi / Bengali / Tamil / Telugu render properly -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700;800&family=Noto+Sans+Tamil:wght@400;600;700;800&family=Noto+Sans+Telugu:wght@400;600;700;800&display=swap" rel="stylesheet" />
 <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
 <script src="env.js"></script>
 <script src="config.js"></script>
+<script src="i18n.js"></script>
 <script src="api-client.js"></script>
 <script src="push-client.js"></script>
 <script src="pharmacy-bridge.js"></script>
@@ -58,10 +61,10 @@ const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
 // ── Bottom Navigation ──
 function BottomNav({ activeTab, onTab }) {
   const tabs = [
-    { id: 'home', icon: '💊', label: 'Today' },
-    { id: 'family', icon: '👨‍👩‍👧', label: 'Family' },
-    { id: 'refills', icon: '🏪', label: 'Refills' },
-    { id: 'profile', icon: '👤', label: 'Profile' },
+    { id: 'home', icon: '💊', label: tr('nav.today') },
+    { id: 'family', icon: '👨‍👩‍👧', label: tr('nav.family') },
+    { id: 'refills', icon: '🏪', label: tr('nav.refills') },
+    { id: 'profile', icon: '👤', label: tr('nav.profile') },
   ];
   return (
     <div style={{
@@ -141,6 +144,15 @@ function App() {
   const [tab, setTab] = useState('home');
   const [overlayScreen, setOverlayScreen] = useState(null);
   const [overlayData, setOverlayData] = useState(null);
+  // Active UI language (see i18n.js). Changing it re-renders the whole tree so
+  // every tr() call re-evaluates; also mirrored to the profile for the backend.
+  const [lang, setLang] = useState(window.SaathiPillI18n ? SaathiPillI18n.lang : 'en');
+  const changeLanguage = (code) => {
+    const next = SaathiPillI18n.setLangLocal(code);
+    setLang(next);
+    const api = window.SaathiPillAPI;
+    if (api && api.enabled && api.hasSession()) { api.updateProfile({ language: next }).catch(function () {}); }
+  };
 
   // The signed-in account's real name (stored at login). The tweaks value is
   // only a fallback for demo mode — never show it over a real account.
@@ -877,6 +889,8 @@ function App() {
       handleSignUp={handleSignUp}
       handleLogout={handleLogout}
       handleDeleteAccount={handleDeleteAccount}
+      changeLanguage={changeLanguage}
+      lang={lang}
       loadRealData={loadRealData}
       joinData={joinData}
       linkJoinPharmacy={linkJoinPharmacy}
@@ -988,7 +1002,7 @@ function App() {
 }
 
 // ── Inner app content (separated so it works with and without frame) ──
-function AppInner({ screen, setScreen, tab, setTab, overlayScreen, overlayScreens, closeOverlay, navigate, handleOnboardingDone, handleProfileDone, handleLogin, handleSignUp, handleLogout, handleDeleteAccount, loadRealData, isNewUser, userMeds, userAppointments, handleAddMed, handleToggleMed, handleStopMed, showBottomNav, toast, isOffline, pendingSync, pendingPushes, onAcceptPush, onDismissPush, adherenceDaily, tweaks, inviteData, joinData, linkJoinPharmacy }) {
+function AppInner({ screen, setScreen, tab, setTab, overlayScreen, overlayScreens, closeOverlay, navigate, handleOnboardingDone, handleProfileDone, handleLogin, handleSignUp, handleLogout, handleDeleteAccount, changeLanguage, lang, loadRealData, isNewUser, userMeds, userAppointments, handleAddMed, handleToggleMed, handleStopMed, showBottomNav, toast, isOffline, pendingSync, pendingPushes, onAcceptPush, onDismissPush, adherenceDaily, tweaks, inviteData, joinData, linkJoinPharmacy }) {
 
   // Real account name over the demo tweak default (same rule as in App).
   const displayName = (window.SaathiPillAPI && SaathiPillAPI.enabled && SaathiPillAPI.hasSession() && SaathiPillAPI.userName()) || tweaks.userName;
@@ -1019,7 +1033,7 @@ function AppInner({ screen, setScreen, tab, setTab, overlayScreen, overlayScreen
         } else setScreen('auth');
       }} />}
       {screen === 'auth' && <AuthScreen onLogin={handleLogin || (() => setScreen('home'))} onSignUp={handleSignUp || (() => setScreen('onboarding'))} showDemoHints={tweaks.showDemoHints} invite={inviteData} joinPharmacy={joinData} />}
-      {screen === 'onboarding' && <OnboardingScreen onDone={handleOnboardingDone} />}
+      {screen === 'onboarding' && <OnboardingScreen onDone={handleOnboardingDone} onChangeLanguage={changeLanguage} lang={lang} />}
       {screen === 'profileSetup' && <ProfileSetupScreen onDone={handleProfileDone} />}
 
       {/* Main app screens */}
@@ -1053,7 +1067,7 @@ function AppInner({ screen, setScreen, tab, setTab, overlayScreen, overlayScreen
         <RefillsScreen onNavigate={navigate} userMeds={userMeds} />
       )}
       {screen === 'profile' && (
-        <ProfileScreen onNavigate={navigate} userName={displayName} onLogout={handleLogout} onDeleteAccount={handleDeleteAccount} />
+        <ProfileScreen onNavigate={navigate} userName={displayName} onLogout={handleLogout} onDeleteAccount={handleDeleteAccount} onChangeLanguage={changeLanguage} lang={lang} />
       )}
 
       {/* Bottom Nav */}

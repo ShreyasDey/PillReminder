@@ -28,9 +28,13 @@ const C = {
   redLight: '#FDEAEA'
 };
 
+// Indian-script Noto fonts are appended as fallbacks: the browser uses Fraunces /
+// Plus Jakarta for Latin and falls through to the matching Noto face per glyph,
+// so Hindi / Bengali / Tamil / Telugu render correctly without changing Latin text.
+const INDIC = "'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Tamil', 'Noto Sans Telugu'";
 const fonts = {
-  heading: "'Fraunces', Georgia, serif",
-  body: "'Plus Jakarta Sans', 'Nunito', sans-serif"
+  heading: "'Fraunces', Georgia, " + INDIC + ", serif",
+  body: "'Plus Jakarta Sans', 'Nunito', " + INDIC + ", sans-serif"
 };
 
 // ── Reusable Components ──
@@ -230,36 +234,57 @@ function SplashScreen({ onDone }) {
 }
 
 // ── SCREEN 2: ONBOARDING ──
+// Slide visuals only — copy (title/desc/features) is pulled from i18n by key so
+// the whole carousel shows in the language chosen on the first onboarding step.
 const onboardingSlides = [
-  {
-    icon: '🔔',
-    title: 'Never miss a dose',
-    desc: 'Persistent reminders with escalating alarms. Works even on silent mode. Get phone call reminders if needed.',
-    color: C.coral,
-    bg: '#FFF5F2',
-    features: ['Works on silent mode', 'Escalating alarms', 'Phone call backup']
-  },
-  {
-    icon: '👨‍👩‍👧',
-    title: 'Family stays connected',
-    desc: 'Your family gets notified automatically when you miss a dose — via SMS and in-app alerts.',
-    color: '#5B8EE0',
-    bg: '#F0F5FF',
-    features: ['SMS alerts', 'Real-time status', 'Caregiver dashboard']
-  },
-  {
-    icon: '🏪',
-    title: 'Refills made simple',
-    desc: 'Running low? Reserve a refill from your linked pharmacy and pick it up when it\'s ready — pay at the counter.',
-    color: C.sage,
-    bg: C.sageLight,
-    features: ['Reserve in the app', 'Ready-to-collect alerts', 'Auto refill reminders']
-  }];
+  { key: 's1', icon: '🔔', color: C.coral, bg: '#FFF5F2' },
+  { key: 's2', icon: '👨‍👩‍👧', color: '#5B8EE0', bg: '#F0F5FF' },
+  { key: 's3', icon: '🏪', color: C.sage, bg: C.sageLight },
+];
 
 
-function OnboardingScreen({ onDone }) {
+function OnboardingScreen({ onDone, onChangeLanguage, lang }) {
+  const [chose, setChose] = useState(false);
   const [slide, setSlide] = useState(0);
+
+  // Step 0 — language. Picking one switches the app immediately, so the rest of
+  // onboarding (and the whole app) is shown in it. Can be changed later in Profile.
+  if (!chose) {
+    return (
+      <div style={{ flex: 1, background: C.cream, display: 'flex', flexDirection: 'column' }}>
+        <div style={{ flex: 1, overflow: 'auto', padding: '48px 28px 12px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <div style={{ width: 92, height: 92, borderRadius: 30, background: C.coralLight, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 46, marginBottom: 20 }}>🌐</div>
+          <h2 style={{ fontFamily: fonts.heading, fontSize: 26, fontWeight: 800, color: C.text, marginBottom: 8, textAlign: 'center' }}>{tr('onboard.choose_title')}</h2>
+          <p style={{ fontFamily: fonts.body, fontSize: 15, color: C.textMuted, marginBottom: 22, textAlign: 'center' }}>{tr('onboard.choose_sub')}</p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%', maxWidth: 340 }}>
+            {SaathiPillI18n.languages.map((L) => {
+              const active = (lang || 'en') === L.code;
+              return (
+                <button key={L.code} onClick={() => onChangeLanguage && onChangeLanguage(L.code)} style={{
+                  display: 'flex', alignItems: 'center', gap: 12, padding: '15px 18px', borderRadius: 16, cursor: 'pointer', textAlign: 'left',
+                  border: `2px solid ${active ? C.coral : C.border}`, background: active ? C.coralLight : C.white,
+                }}>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontFamily: fonts.body, fontSize: 17, fontWeight: 700, color: active ? C.coral : C.text }}>{L.native}</div>
+                    <div style={{ fontFamily: fonts.body, fontSize: 12, color: C.textMuted }}>{L.label}</div>
+                  </div>
+                  {active && <span style={{ fontSize: 20, color: C.coral }}>✓</span>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div style={{ padding: '16px 28px 32px' }}>
+          <Btn onClick={() => setChose(true)} style={{ background: C.coral, boxShadow: `0 4px 16px ${C.coral}44` }}>{tr('onboard.continue')}</Btn>
+        </div>
+      </div>
+    );
+  }
+
   const s = onboardingSlides[slide];
+  const title = tr('onboard.' + s.key + '_title');
+  const desc = tr('onboard.' + s.key + '_desc');
+  const features = [tr('onboard.' + s.key + '_f1'), tr('onboard.' + s.key + '_f2'), tr('onboard.' + s.key + '_f3')];
 
   return (
     <div style={{ flex: 1, background: C.cream, display: 'flex', flexDirection: 'column' }}>
@@ -275,12 +300,12 @@ function OnboardingScreen({ onDone }) {
         </div>
 
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
-          <h2 style={{ fontFamily: fonts.heading, fontSize: 28, fontWeight: 800, color: C.text, marginBottom: 12, lineHeight: 1.2 }}>{s.title}</h2>
-          <p style={{ fontFamily: fonts.body, fontSize: 16, color: C.textMuted, lineHeight: 1.6, maxWidth: 280 }}>{s.desc}</p>
+          <h2 style={{ fontFamily: fonts.heading, fontSize: 28, fontWeight: 800, color: C.text, marginBottom: 12, lineHeight: 1.2 }}>{title}</h2>
+          <p style={{ fontFamily: fonts.body, fontSize: 16, color: C.textMuted, lineHeight: 1.6, maxWidth: 280 }}>{desc}</p>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%', maxWidth: 300 }}>
-          {s.features.map((f, i) =>
+          {features.map((f, i) =>
             <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', borderRadius: 14, background: s.bg }}>
               <div style={{ width: 8, height: 8, borderRadius: '50%', background: s.color, flexShrink: 0 }} />
               <span style={{ fontFamily: fonts.body, fontSize: 15, color: C.text, fontWeight: 500 }}>{f}</span>
@@ -307,10 +332,10 @@ function OnboardingScreen({ onDone }) {
           onClick={() => { if (slide < 2) setSlide((s) => s + 1); else onDone(); }}
           style={{ background: s.color, boxShadow: `0 4px 16px ${s.color}44` }}>
 
-          {slide < 2 ? 'Next' : 'Get Started'}
+          {slide < 2 ? tr('onboard.next') : tr('onboard.get_started')}
         </Btn>
         {slide < 2 &&
-          <Btn variant="ghost" onClick={onDone}>Skip</Btn>
+          <Btn variant="ghost" onClick={onDone}>{tr('onboard.skip')}</Btn>
         }
       </div>
     </div>);
@@ -804,7 +829,7 @@ function PharmacyInbox({ pushes, onAccept, onDismiss }) {
 
   return (
     <div style={{ marginBottom: 22 }}>
-      <SectionHeader title="From your pharmacy" />
+      <SectionHeader title={tr('home.from_pharmacy')} />
       {pushes.map((push) => (
         <div key={push.id} style={{
           background: C.white, borderRadius: 20, marginBottom: 12,
@@ -916,9 +941,9 @@ function HomeScreen({ onNavigate, onAddMed, onLogSymptoms, onAddAppointment, onR
 
   // Quick access shortcuts
   const shortcuts = [
-    { icon: '📅', label: 'History', screen: 'history' },
-    { icon: '📊', label: 'Analytics', screen: 'analytics' },
-    { icon: '📋', label: 'Dr Report', screen: 'report' }];
+    { icon: '📅', label: tr('shortcut.history'), screen: 'history' },
+    { icon: '📊', label: tr('shortcut.analytics'), screen: 'analytics' },
+    { icon: '📋', label: tr('shortcut.report'), screen: 'report' }];
 
 
   return (
@@ -945,7 +970,7 @@ function HomeScreen({ onNavigate, onAddMed, onLogSymptoms, onAddAppointment, onR
             <div>
               <div style={{ fontFamily: fonts.body, fontSize: 13, color: 'rgba(255,255,255,0.8)', marginBottom: 2 }}>{today}</div>
               <div style={{ fontFamily: fonts.heading, fontSize: 24, fontWeight: 800, color: C.white, lineHeight: 1.2 }}>
-                Good morning,<br />{userName || 'Rajesh'} 👋
+                {tr('home.greeting')}<br />{userName || 'Rajesh'} 👋
               </div>
             </div>
           </div>
@@ -956,17 +981,17 @@ function HomeScreen({ onNavigate, onAddMed, onLogSymptoms, onAddAppointment, onR
               <RollingAdherence history={priorHistory} today={todayPct} />
               <div style={{ flex: 1, borderLeft: `1px solid ${C.border}`, paddingLeft: 16 }}>
                 <div style={{ fontFamily: fonts.heading, fontSize: 16, fontWeight: 700, color: C.text, marginBottom: 4 }}>
-                  {isNewUser ? 'No medicines yet' : `${taken}/${adherenceDenom} taken today`}
+                  {isNewUser ? tr('home.no_meds_yet') : tr('home.taken_today', { taken: taken, total: adherenceDenom })}
                 </div>
                 <div style={{ fontFamily: fonts.body, fontSize: 13, color: C.textMuted, marginBottom: 8, lineHeight: 1.4 }}>
-                  {isNewUser ? 'Add your first medicine below' : pending === 0 ? (skipped > 0 ? `All caught up ✓ · ${skipped} skipped` : 'All caught up ✓') : `${pending} pending — next at ${activeMeds.find((m) => !m.taken && !(m.skipped && m.skipDate === todayK))?.time || ''}`}
+                  {isNewUser ? tr('home.add_first') : pending === 0 ? (skipped > 0 ? tr('home.all_caught_up_skipped', { n: skipped }) : tr('home.all_caught_up')) : tr('home.pending_next', { n: pending, time: activeMeds.find((m) => !m.taken && !(m.skipped && m.skipDate === todayK))?.time || '' })}
                 </div>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                   {isNewUser ?
-                    <Pill color={C.coral}>🌱 Day 1</Pill> :
+                    <Pill color={C.coral}>{tr('home.day1')}</Pill> :
                     pending === 0 ?
-                      <Pill color={C.sage}>On track today ✓</Pill> :
-                      <Pill color={C.amber}>{pending} dose{pending > 1 ? 's' : ''} left today</Pill>
+                      <Pill color={C.sage}>{tr('home.on_track')}</Pill> :
+                      <Pill color={C.amber}>{tr('home.doses_left', { n: pending })}</Pill>
                   }
                 </div>
               </div>
@@ -1002,7 +1027,7 @@ function HomeScreen({ onNavigate, onAddMed, onLogSymptoms, onAddAppointment, onR
             if (!nextApt) return null;
             return (
               <div style={{ marginBottom: 20 }}>
-                <SectionHeader title="Upcoming" action={appts.length > 1 ? () => onNavigate('history') : undefined} actionLabel={appts.length > 1 ? `View all ${appts.length}` : undefined} />
+                <SectionHeader title={tr('home.upcoming')} action={appts.length > 1 ? () => onNavigate('history') : undefined} actionLabel={appts.length > 1 ? tr('home.view_all', { n: appts.length }) : undefined} />
                 <UpcomingAppointmentCard
                   appointment={nextApt}
                   onTap={() => onAppointmentReminder && onAppointmentReminder(nextApt)}
@@ -1014,7 +1039,7 @@ function HomeScreen({ onNavigate, onAddMed, onLogSymptoms, onAddAppointment, onR
           {(pendingPushes && pendingPushes.length > 0) && (
             <PharmacyInbox pushes={pendingPushes} onAccept={onAcceptPush} onDismiss={onDismissPush} />
           )}
-          <SectionHeader title="Today's medicines" action={() => onNavigate('history')} actionLabel="History" />
+          <SectionHeader title={tr('home.todays_medicines')} action={() => onNavigate('history')} actionLabel={tr('shortcut.history')} />
           {activeMeds.length === 0 && completedMeds.length === 0 ?
             <div style={{ textAlign: 'center', padding: '40px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
               <div style={{ width: 80, height: 80, borderRadius: 28, background: C.coralLight, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 40 }}>💊</div>
